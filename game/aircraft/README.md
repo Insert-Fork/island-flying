@@ -32,6 +32,7 @@ Places are `[x, y, z]` in metres from the middle of the plane: **x to the right,
 | `gear` | The wheels: springs, brakes and which one steers |
 | `tabs` | Small fixed corrections to fly straight at cruise. The report tells you which ones to use |
 | `speeds_kt` | Speeds that pilots need to know, in knots |
+| `approach` | How it comes down to a runway, for starting there with L. Choose `knots`, `path_deg` and `flaps`, and the report gives you the rest |
 
 ## Which numbers to trust
 

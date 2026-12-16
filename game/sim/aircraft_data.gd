@@ -2,9 +2,10 @@ class_name AircraftData
 ## Reads the file that describes a plane. Files are plain JSON: they can't run code, so they're safe to share.
 
 const NEEDED: Dictionary[String, Array] = {
-	"": ["name", "mass", "airfoils", "surfaces", "bodies", "body_volume", "engine", "propeller", "gear", "tabs", "speeds_kt"],
+	"": ["name", "mass", "airfoils", "surfaces", "bodies", "body_volume", "engine", "propeller", "gear", "tabs", "speeds_kt", "approach"],
 	"mass": ["empty_kg", "empty_place", "empty_inertia", "heaviest_kg", "stations", "tanks"],
 	"tabs": ["aileron", "rudder"],
+	"approach": ["knots", "path_deg", "flaps", "throttle", "trim", "angle_deg", "rpm"],
 	"engine": ["rated_power_kw", "rated_rpm", "displacement_litres", "friction", "closed_throttle", "full_rich"],
 	"propeller": ["diameter", "place", "inertia", "table"],
 }

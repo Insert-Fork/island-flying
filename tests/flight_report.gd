@@ -38,7 +38,20 @@ func _initialize() -> void:
 	print("Roll at 90 kt: %.0f degrees per second" % rad_to_deg(lab.roll_rate(90.0 * knot)))
 	var tabs: Vector2 = lab.tabs(100.0 * knot, 0.72)
 	print("Tabs to fly straight at 100 kt: aileron %.4f, rudder %.4f" % [tabs.x, tabs.y])
+	_print_approach(AircraftData.read(path))
 	quit()
+
+
+## Numbers for the "approach" part of the file, with the plane loaded as it starts in the game.
+func _print_approach(data: Dictionary) -> void:
+	var model: FlightModel = FlightModel.new(data)
+	var lab: FlightLab = FlightLab.new(model)
+	var approach: Dictionary = data["approach"]
+	var throttle: float = lab.throttle_for(float(approach["knots"]) * FlightLab.KNOT,
+		-deg_to_rad(approach["path_deg"]), approach["flaps"])
+	print("Approach at %.0f kt, %.0f degrees down and flaps %.0f%%: throttle %.3f, trim %.3f, angle_deg %.2f, rpm %.0f" % [
+		approach["knots"], approach["path_deg"], float(approach["flaps"]) * 100.0, throttle, lab.stick,
+		rad_to_deg(lab.angle), model.engine.rpm()])
 
 
 ## The heaviest it can be, which is how real planes are measured.

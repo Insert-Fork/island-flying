@@ -366,6 +366,8 @@ func _press(key: Key, pressed: bool) -> void:
 	event.physical_keycode = key
 	event.pressed = pressed
 	Input.parse_input_event(event)
+	# On a busy computer many physics steps can pass before Godot reads the keys on its own.
+	Input.flush_buffered_events()
 
 
 ## A very simple pilot: goes to a height and keeps the wings at an angle.

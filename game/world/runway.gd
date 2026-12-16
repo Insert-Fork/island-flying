@@ -41,6 +41,18 @@ func _ready() -> void:
 	_add_lights()
 
 
+## Where planes touch down, pointing the way they land. It chooses the end where the wind comes from ahead.
+func touchdown(wind: Vector3, from_the_end: float) -> Transform3D:
+	var turn: float = PI if wind.dot(-global_basis.z) > 0.0 else 0.0
+	return global_transform * Transform3D(Basis(Vector3.UP, turn),
+		Vector3(0.0, 0.0, (length * 0.5 - from_the_end) * (-1.0 if turn > 0.0 else 1.0)))
+
+
+## What's painted at the end where you land, when you land pointing this way.
+func number_for(touch: Transform3D) -> String:
+	return numbers[0 if touch.basis.z.dot(global_basis.z) > 0.0 else 1]
+
+
 func _add_sheet(middle: Vector2, size: Vector2, height: float, material: Material) -> void:
 	var sheet: PlaneMesh = PlaneMesh.new()
 	sheet.size = size

@@ -9,6 +9,8 @@ extends RigidBody3D
 signal touched_down(sink: float)
 ## The plane broke and won't fly again until it's put back.
 signal broke(reason: String)
+## Somebody put the plane somewhere else.
+signal placed
 
 ## The file that describes the plane: its shape, its weight, its engine and its wheels.
 @export_file("*.json") var aircraft: String = "res://game/aircraft/trainer/aircraft.json"
@@ -171,6 +173,38 @@ func put_at(place: Transform3D) -> void:
 	model.reset()
 	is_broken = false
 	is_in_the_sea = false
+	placed.emit()
+
+
+## Puts the plane on the way down to a runway, steady and with flaps. `touch` is where the path meets the
+## ground, pointing the way it lands, and `away` is how far back it starts, in metres.
+func put_on_approach(touch: Transform3D, away: float) -> void:
+	var numbers: Dictionary = model.data["approach"]
+	var path: float = deg_to_rad(numbers["path_deg"])
+	var ahead: Vector3 = -touch.basis.z.normalized()
+	var place: Vector3 = touch.origin - ahead * away + Vector3.UP * away * tan(path)
+	var wind: Vector3 = _wind_at(place)
+	var fast: float = float(numbers["knots"]) * 0.514444 * sqrt(model.air.density(0.0) / model.air.density(place.y))
+	var way: Vector3 = (ahead * cos(path) + Vector3.DOWN * sin(path)).normalized()
+	# Along the path it goes as fast as the wind lets it, and the nose points into the wind to stay on it.
+	var along: float = wind.dot(way)
+	var across: float = (wind - way * along).length_squared()
+	var velocity: Vector3 = way * (along + sqrt(maxf(fast * fast - across, 0.0)))
+	var facing: Basis = Basis.looking_at(velocity - wind, Vector3.UP)
+	put_at(Transform3D(facing * Basis(Vector3.RIGHT, deg_to_rad(numbers["angle_deg"])), place))
+	linear_velocity = velocity
+	_last_velocity = velocity
+	flaps = numbers["flaps"]
+	flaps_now = flaps
+	throttle = numbers["throttle"]
+	trim = numbers["trim"]
+	model.engine.turns = float(numbers["rpm"]) / 60.0
+
+
+func _wind_at(place: Vector3) -> Vector3:
+	if _wind == null:
+		_wind = get_tree().get_first_node_in_group(&"wind") as Wind
+	return _wind.steady_at(place) if _wind != null else Vector3.ZERO
 
 
 func _take_weight() -> void:

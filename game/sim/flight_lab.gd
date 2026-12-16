@@ -108,6 +108,23 @@ func level_speed(throttle: float) -> float:
 	return 0.5 * (slow + fast)
 
 
+## Finds the throttle that holds this speed on this path, in radians and negative on the way down.
+## `angle`, `stick` and the engine stay as they are there. Returns -1 if there's none.
+func throttle_for(speed: float, wanted_path: float, flaps: float) -> float:
+	var low: float = 0.0
+	var high: float = 1.0
+	for i: int in 12:
+		var middle: float = 0.5 * (low + high)
+		if not balance(speed, middle, flaps):
+			return -1.0
+		if path < wanted_path:
+			low = middle
+		else:
+			high = middle
+	var found: float = 0.5 * (low + high)
+	return found if balance(speed, found, flaps) and absf(path - wanted_path) < 0.002 else -1.0
+
+
 ## Power at the propeller now, as a part of the rated power.
 func power_part() -> float:
 	return model.engine.power() / (float(model.data["engine"]["rated_power_kw"]) * 1000.0)

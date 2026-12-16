@@ -1,10 +1,17 @@
 extends Node3D
 ## The game: one plane, two islands and whoever flies between them.
-## R, or Start on a gamepad, puts the plane back where the job starts. H hides the help.
+## R, or Start on a gamepad, puts the plane back where the job starts. L, or pressing the right stick,
+## starts in the air, on the way down to that runway. H hides the help.
 
 ## Going down slower than these when you touch the ground is a perfect or a good landing.
 @export var perfect_landing: float = 0.8
 @export var good_landing: float = 2.0
+
+@export_group("Final approach")
+## How far from the touchdown point it starts, in metres. 1852 is one nautical mile.
+@export var approach_distance: float = 1852.0
+## From the end of the runway to the touchdown point, in metres.
+@export var touchdown_distance: float = 100.0
 
 @onready var _plane: SmallPlane = $Plane
 @onready var _messages: Messages = $Screen/Messages
@@ -34,6 +41,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var pressed_key: Key = key.physical_keycode if key != null and key.pressed and not key.echo else KEY_NONE
 	if pressed_key == KEY_R or (button != null and button.pressed and button.button_index == JOY_BUTTON_START):
 		start_again()
+	elif pressed_key == KEY_L or (button != null and button.pressed and button.button_index == JOY_BUTTON_RIGHT_STICK):
+		start_on_approach()
 	elif pressed_key == KEY_H:
 		_help.visible = not _help.visible
 
@@ -44,6 +53,20 @@ func start_again() -> void:
 	_plane.put_at(from.start.global_transform if from != null else _start)
 	_deliveries.offer_again()
 	_messages.clear()
+
+
+## Puts the plane in the air, coming down to the runway where the job starts. What you carried stays behind.
+func start_on_approach() -> void:
+	var from: DeliveryPlace = _deliveries.place(_deliveries.job().from)
+	var runway: Runway = from.get_parent() as Runway if from != null else null
+	if runway == null:
+		return
+	var wind: Wind = get_tree().get_first_node_in_group(&"wind") as Wind
+	var blown: Vector3 = wind.steady_at(runway.global_position) if wind != null else Vector3.ZERO
+	var touch: Transform3D = runway.touchdown(blown, touchdown_distance)
+	_deliveries.offer_again()
+	_plane.put_on_approach(touch, approach_distance)
+	_messages.say("Final approach to %s, runway %s" % [from.place_name, runway.number_for(touch)])
 
 
 func _on_plane_touched_down(sink: float) -> void:

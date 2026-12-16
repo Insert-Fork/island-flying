@@ -46,6 +46,7 @@ func _ready() -> void:
 	_add_button(&"ignition", KEY_I, JOY_BUTTON_BACK)
 	_add_button(&"brake", KEY_SPACE, JOY_BUTTON_A)
 	_add_button(&"flaps", KEY_F, JOY_BUTTON_X)
+	_plane.placed.connect(_on_plane_placed)
 
 
 func _physics_process(delta: float) -> void:
@@ -74,6 +75,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		help.is_on = not help.is_on
 	elif event.is_action_pressed(&"ignition") and not _plane.is_broken:
 		_plane.model.engine.ignition = not _plane.model.engine.ignition
+
+
+func _on_plane_placed() -> void:
+	_asked = Vector3.ZERO
+	help.forget()
 
 
 func _move_stick(now: float, wanted: float, delta: float) -> float:

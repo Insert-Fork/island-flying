@@ -16,6 +16,12 @@ var _was_rolling: bool = true
 var _was_pitching: bool = true
 
 
+## Forgets where the wings and the nose were, because the plane is somewhere else now.
+func forget() -> void:
+	_was_rolling = true
+	_was_pitching = true
+
+
 ## The stick and the pedals after helping: x is roll, y is pitch and z is yaw. `asked` is what the player does.
 func help(plane: SmallPlane, asked: Vector3) -> Vector3:
 	if not is_on or plane.is_broken:

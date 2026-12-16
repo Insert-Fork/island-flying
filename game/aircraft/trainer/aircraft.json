@@ -79,5 +79,9 @@
     {"name": "right", "place": [1.10, -1.03, 0.40], "radius": 0.25, "spring": 48000.0, "damping": 4200.0, "brake": true, "steers": false}
   ],
   "tabs": {"about": "Set with flight_report.gd to fly straight at 100 knots", "aileron": 0.0114, "rudder": 0.0265},
-  "speeds_kt": {"stall_flaps": 40, "stall": 47, "best_climb": 73, "best_glide": 65, "cruise": 110, "never_exceed": 158, "flaps": 85}
+  "speeds_kt": {"stall_flaps": 40, "stall": 47, "best_climb": 73, "best_glide": 65, "cruise": 110, "never_exceed": 158, "flaps": 85},
+  "approach": {
+    "about": "Steady on the way down to a runway. Worked out with flight_report.gd",
+    "knots": 65, "path_deg": 3.0, "flaps": 0.5, "throttle": 0.255, "trim": -0.183, "angle_deg": 2.83, "rpm": 1516
+  }
 }
