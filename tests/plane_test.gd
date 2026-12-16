@@ -101,6 +101,24 @@ func test_keys_move_the_controls() -> void:
 	assert_float(_plane.throttle).is_greater(0.1)
 
 
+func test_model_moves_with_the_controls() -> void:
+	_start_in_the_air()
+	var model: Node3D = _plane.get_node("Model")
+	_plane.roll = 1.0
+	_plane.pitch = 1.0
+	_plane.yaw = 1.0
+	_plane.throttle = 1.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# Back edges: positive Y is up and positive X is right, seen from the plane.
+	assert_float(_back_edge(model, "RightAileron").y).is_greater(0.1)
+	assert_float(_back_edge(model, "LeftAileron").y).is_less(-0.1)
+	assert_float(_back_edge(model, "Elevator").y).is_greater(0.1)
+	assert_float(_back_edge(model, "Rudder").x).is_greater(0.1)
+	for part: String in ["PropellerModel", "LeftWheelModel", "RightWheelModel", "NoseWheelModel"]:
+		assert_object(model.find_child(part)).override_failure_message("No %s" % part).is_not_null()
+
+
 ## Somebody with a keyboard can only pull the stick all the way.
 func test_climbs_away_after_one_press() -> void:
 	_park()
@@ -196,6 +214,12 @@ func _hold(height: float, bank: float) -> void:
 	var turning: Vector3 = _plane.angular_velocity * _plane.global_basis
 	_plane.pitch = (nose - _nose_angle()) * 0.08 - turning.x * 0.6
 	_plane.roll = (bank - _bank_angle()) * 0.03 + turning.z * 0.3
+
+
+## Which way the back edge of a part points, in the plane's own directions.
+func _back_edge(model: Node3D, part: String) -> Vector3:
+	var surface: Node3D = model.find_child(part)
+	return _plane.global_basis.inverse() * surface.global_basis.z.normalized()
 
 
 func _heading() -> Vector3:

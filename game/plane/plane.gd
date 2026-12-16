@@ -33,7 +33,6 @@ var throttle: float = 0.0:
 @onready var _right_wing: AeroSurface = $RightWing
 @onready var _tail: AeroSurface = $Tail
 @onready var _fin: AeroSurface = $Fin
-@onready var _propeller: Node3D = $Propeller
 
 
 func _physics_process(_delta: float) -> void:
@@ -50,10 +49,6 @@ func _physics_process(_delta: float) -> void:
 	_push(_right_wing, -roll * softness, Vector3.ZERO)
 	_push(_tail, -pitch * softness, wash)
 	_push(_fin, -yaw * softness, wash)
-
-
-func _process(delta: float) -> void:
-	_propeller.rotate_object_local(Vector3.FORWARD, (4.0 + 40.0 * throttle) * delta)
 
 
 ## Speed in metres per second.
