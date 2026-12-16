@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/world/wind.gd" id="9"]
 [ext_resource type="Script" path="res://game/world/windsock.gd" id="10"]
 [ext_resource type="Script" path="res://game/world/shore_sound.gd" id="11"]
+[ext_resource type="Script" path="res://game/delivery/delivery_place.gd" id="12"]
 
 [sub_resource type="FastNoiseLite" id="spots_noise"]
 noise_type = 3
@@ -91,6 +92,15 @@ tarmac = SubResource("tarmac")
 paint = SubResource("paint")
 lights = SubResource("lights")
 
+[node name="Place" type="Node3D" parent="HomeRunway" node_paths=PackedStringArray("start")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.05, 356)
+script = ExtResource("12")
+place_name = "Crescent"
+start = NodePath("../Start")
+
+[node name="Start" type="Node3D" parent="HomeRunway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 370)
+
 [node name="SummitRunway" type="Node3D" parent="."]
 transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 1500, 16, -3440)
 script = ExtResource("2")
@@ -102,6 +112,15 @@ apron_size = Vector2(44, 70)
 tarmac = SubResource("tarmac")
 paint = SubResource("paint")
 lights = SubResource("lights")
+
+[node name="Place" type="Node3D" parent="SummitRunway" node_paths=PackedStringArray("start")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.05, 216)
+script = ExtResource("12")
+place_name = "Summit"
+start = NodePath("../Start")
+
+[node name="Start" type="Node3D" parent="SummitRunway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 232)
 
 [node name="Crescent" type="StaticBody3D" parent="." node_paths=PackedStringArray("runway")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -900, 0, 0)

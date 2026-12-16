@@ -2,7 +2,7 @@
 
 Small planes, short runways and bad weather, carrying whatever people need between islands.
 
-**You can fly a small plane between two islands.** The deliveries are still to come.
+**You can take deliveries between two islands in a small plane.**
 
 **[Download the latest version for Windows](https://github.com/Insert-Fork/island-flying/releases/download/latest-build/island-flying-windows.zip).** It updates every time a change is accepted. Windows may warn you that it doesn't know the app, because we don't sign our builds yet.
 

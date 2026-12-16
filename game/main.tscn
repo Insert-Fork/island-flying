@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://game/plane/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://game/ui/flight_readout.gd" id="6"]
 [ext_resource type="Script" path="res://game/ui/messages.gd" id="7"]
+[ext_resource type="Script" path="res://game/delivery/deliveries.gd" id="8"]
+[ext_resource type="Script" path="res://game/delivery/job.gd" id="9"]
+[ext_resource type="Script" path="res://game/ui/job_readout.gd" id="10"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.2, 0.45, 0.78, 1)
@@ -37,6 +40,42 @@ font_size = 22
 outline_size = 6
 outline_color = Color(0.1, 0.15, 0.25, 0.7)
 
+[sub_resource type="Resource" id="job0"]
+script = ExtResource("9")
+what = "Medicine"
+why = "The clinic on Summit is out of medicine.
+It's the cone ahead of you, a little to the right."
+from = "Crescent"
+to = "Summit"
+minutes = 8.0
+
+[sub_resource type="Resource" id="job1"]
+script = ExtResource("9")
+what = "Mail"
+why = "Two weeks of letters for Crescent."
+from = "Summit"
+to = "Crescent"
+minutes = 7.0
+
+[sub_resource type="Resource" id="job2"]
+script = ExtResource("9")
+what = "Eggs"
+why = "Eggs for the bakery on Summit.
+They break in a rough landing."
+from = "Crescent"
+to = "Summit"
+minutes = 8.0
+fragile = true
+
+[sub_resource type="Resource" id="job3"]
+script = ExtResource("9")
+what = "A boat engine"
+why = "A fishing boat can't go out without it.
+They need it soon."
+from = "Summit"
+to = "Crescent"
+minutes = 5.0
+
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 
@@ -65,6 +104,11 @@ near = 0.2
 far = 24000.0
 script = ExtResource("5")
 plane = NodePath("../Plane")
+
+[node name="Deliveries" type="Node" parent="." node_paths=PackedStringArray("plane")]
+script = ExtResource("8")
+plane = NodePath("../Plane")
+jobs = Array[ExtResource("9")]([SubResource("job0"), SubResource("job1"), SubResource("job2"), SubResource("job3")])
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
@@ -95,6 +139,19 @@ label_settings = SubResource("big")
 horizontal_alignment = 1
 script = ExtResource("7")
 
+[node name="Job" type="Label" parent="Screen" node_paths=PackedStringArray("deliveries")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -640.0
+offset_top = 32.0
+offset_right = -40.0
+offset_bottom = 220.0
+label_settings = SubResource("big")
+horizontal_alignment = 2
+script = ExtResource("10")
+deliveries = NodePath("../../Deliveries")
+
 [node name="Help" type="Label" parent="Screen"]
 offset_left = 40.0
 offset_top = 32.0
@@ -104,7 +161,7 @@ text = "W / S: throttle
 Down / Up: nose up / down
 Left / Right: roll
 A / D: rudder and nose wheel
-F: flaps    Space: brakes
+F: flaps    Space: brakes    E: load and unload
 C: change the view    Mouse: look around
 R: start again    H: hide this
 
