@@ -20,8 +20,10 @@ func test_c_goes_through_every_view_and_back() -> void:
 		await _press_c()
 	assert_int(_camera.view).is_equal(ChaseCamera.View.BEHIND)
 	assert_float(places[0].z).is_greater(5.0)
-	assert_float(places[1].z).is_less(0.0)
-	assert_float(places[2].x).is_less(-5.0)
+	assert_float(places[ChaseCamera.View.COCKPIT].length()).is_less(1.0)
+	assert_float(places[ChaseCamera.View.NOSE].z).is_less(-0.5)
+	assert_float(places[ChaseCamera.View.BESIDE].x).is_less(-5.0)
+	assert_bool((_plane.get_node("Cockpit") as Node3D).visible).is_false()
 
 
 func test_drag_looks_around_and_comes_back() -> void:

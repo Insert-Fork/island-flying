@@ -15,9 +15,28 @@ extends Node3D
 ## How quickly the propeller changes speed. Lower feels heavier.
 @export var engine_response: float = 2.5
 
+## True when you look from the inside: the body goes away and the cockpit takes its place.
+var seen_from_inside: bool = false:
+	set(value):
+		seen_from_inside = value
+		# The camera doesn't draw layer 20. The wings and wheels hang from the body, so it can't be hidden.
+		_body.layers = 1 << 19 if value else 1
+		_body.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if value
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		_antennas.visible = not value
+## 0 in daylight, 1 at night. It turns on the landing light.
+var darkness: float = 0.0:
+	set(value):
+		darkness = value
+		_landing_light.visible = value > 0.05
+		_landing_light.light_energy = 14.0 * value
+
 var _propeller_speed: float = 0.0
+var _landing_light: SpotLight3D
 
 @onready var _plane: SmallPlane = get_parent()
+@onready var _body: MeshInstance3D = find_child("Body")
+@onready var _antennas: Node3D = find_child("Antennas")
 @onready var _nose_wheel: LandingWheel = _plane.get_node("NoseWheel")
 @onready var _left_aileron: Node3D = find_child("LeftAileron")
 @onready var _right_aileron: Node3D = find_child("RightAileron")
@@ -36,6 +55,19 @@ var _propeller_speed: float = 0.0
 @onready var _left_flap_rest: Basis = _left_flap.basis
 @onready var _right_flap_rest: Basis = _right_flap.basis
 @onready var _rudder_rest: Basis = _rudder.basis
+
+
+func _ready() -> void:
+	add_to_group(&"night_lights")
+	_landing_light = SpotLight3D.new()
+	_landing_light.position = Vector3(-2.0, 0.9, -0.4)
+	_landing_light.rotation = Vector3(deg_to_rad(-5.0), 0.0, 0.0)
+	_landing_light.spot_range = 260.0
+	_landing_light.spot_angle = 16.0
+	_landing_light.spot_attenuation = 0.8
+	_landing_light.light_color = Color(1.0, 0.95, 0.85)
+	_landing_light.visible = false
+	add_child(_landing_light)
 
 
 func _process(delta: float) -> void:

@@ -12,6 +12,10 @@
 [ext_resource type="Script" path="res://game/world/windsock.gd" id="10"]
 [ext_resource type="Script" path="res://game/world/shore_sound.gd" id="11"]
 [ext_resource type="Script" path="res://game/delivery/delivery_place.gd" id="12"]
+[ext_resource type="Script" path="res://game/world/day.gd" id="13"]
+[ext_resource type="Shader" path="res://game/world/sky.gdshader" id="14"]
+[ext_resource type="Script" path="res://game/world/clouds.gd" id="15"]
+[ext_resource type="Shader" path="res://game/world/cloud.gdshader" id="16"]
 
 [sub_resource type="FastNoiseLite" id="spots_noise"]
 noise_type = 3
@@ -78,7 +82,58 @@ emission_enabled = true
 emission = Color(1, 0.85, 0.55, 1)
 emission_energy_multiplier = 0.4
 
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("14")
+shader_parameter/spots = SubResource("spots")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+process_mode = 3
+radiance_size = 3
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.74, 0.82, 0.9, 1)
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.0
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.74, 0.85, 0.93, 1)
+fog_density = 0.00005
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="cloud"]
+shader = ExtResource("16")
+
 [node name="World" type="Node3D"]
+
+[node name="Day" type="Node3D" parent="."]
+script = ExtResource("13")
+sky = SubResource("sky_material")
+clouds = SubResource("cloud")
+runway_lights = SubResource("lights")
+
+[node name="Sun" type="DirectionalLight3D" parent="Day"]
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 2.2
+directional_shadow_split_1 = 0.03
+directional_shadow_split_2 = 0.12
+directional_shadow_split_3 = 0.4
+directional_shadow_max_distance = 500.0
+
+[node name="Air" type="WorldEnvironment" parent="Day"]
+environment = SubResource("air")
+
+[node name="Clouds" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500, 0, -2000)
+script = ExtResource("15")
+material = SubResource("cloud")
 
 [node name="Sea" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500, 0, -2000)

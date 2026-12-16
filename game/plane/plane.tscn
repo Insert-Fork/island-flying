@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://game/plane/plane_model.gd" id="4"]
 [ext_resource type="Script" path="res://game/plane/landing_wheel.gd" id="5"]
 [ext_resource type="Script" path="res://game/plane/plane_sound.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/plane/model/cockpit.glb" id="7"]
+[ext_resource type="Script" path="res://game/plane/cockpit.gd" id="8"]
+[ext_resource type="Script" path="res://game/plane/flight_effects.gd" id="9"]
 
 [sub_resource type="PhysicsMaterial" id="slippery"]
 friction = 0.4
@@ -34,6 +37,10 @@ script = ExtResource("1")
 
 [node name="Model" parent="." instance=ExtResource("3")]
 script = ExtResource("4")
+
+[node name="Cockpit" parent="." instance=ExtResource("7")]
+visible = false
+script = ExtResource("8")
 
 [node name="LeftWing" type="Node3D" parent="."]
 transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 1, -2.6, 0.7, 0.12)
@@ -99,3 +106,6 @@ script = ExtResource("5")
 
 [node name="Sound" type="Node" parent="."]
 script = ExtResource("6")
+
+[node name="Effects" type="Node3D" parent="."]
+script = ExtResource("9")

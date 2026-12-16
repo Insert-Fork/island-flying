@@ -119,6 +119,17 @@ func test_model_moves_with_the_controls() -> void:
 		assert_object(model.find_child(part)).override_failure_message("No %s" % part).is_not_null()
 
 
+func test_it_can_be_put_back_between_two_steps() -> void:
+	_start_in_the_air()
+	await _wait(0.5)
+	# The keyboard is read here, outside the physics.
+	await get_tree().process_frame
+	_plane.put_at(Transform3D(Basis.IDENTITY, Vector3(50.0, PARKED_HEIGHT, 100.0)))
+	await _wait(0.5)
+	assert_float(_plane.position.x).is_equal_approx(50.0, 0.5)
+	assert_float(_plane.position.y).is_equal_approx(PARKED_HEIGHT, 0.1)
+
+
 func test_gentle_landing_works_and_hard_one_breaks_the_plane() -> void:
 	assert_bool(await _touch_down_at(1.0)).is_false()
 	assert_float(_plane.position.y).is_equal_approx(PARKED_HEIGHT, 0.3)

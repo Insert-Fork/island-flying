@@ -59,6 +59,8 @@ var is_broken: bool = false
 var is_in_the_sea: bool = false
 ## How many times its own weight the plane feels.
 var load_factor: float = 1.0
+## The same to the right, which moves the ball in the cockpit.
+var side_load: float = 0.0
 
 var _time_in_the_air: float = 0.0
 var _wind: Wind
@@ -102,6 +104,7 @@ func _physics_process(delta: float) -> void:
 
 	var gained: Vector3 = (linear_velocity - _last_velocity) / delta
 	load_factor = lerpf(load_factor, (gained / 9.8 + Vector3.UP).dot(global_basis.y), 0.1)
+	side_load = lerpf(side_load, (gained / 9.8 + Vector3.UP).dot(global_basis.x), 0.1)
 	_last_velocity = linear_velocity
 
 
@@ -131,6 +134,8 @@ func stall_closeness() -> float:
 ## Puts the plane somewhere, whole and standing still.
 func put_at(place: Transform3D) -> void:
 	global_transform = place
+	# Without this, the physics can put it back where it was before noticing.
+	force_update_transform()
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
