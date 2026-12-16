@@ -1,0 +1,288 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/island.gd" id="1"]
+[ext_resource type="Script" path="res://game/world/runway.gd" id="2"]
+[ext_resource type="Script" path="res://game/world/building.gd" id="3"]
+[ext_resource type="Shader" path="res://game/world/ground.gdshader" id="4"]
+[ext_resource type="Shader" path="res://game/world/sea.gdshader" id="5"]
+[ext_resource type="Script" path="res://game/world/boat.gd" id="6"]
+[ext_resource type="Script" path="res://game/world/gulls.gd" id="7"]
+[ext_resource type="Script" path="res://game/world/lighthouse.gd" id="8"]
+
+[sub_resource type="FastNoiseLite" id="spots_noise"]
+noise_type = 3
+frequency = 0.012
+
+[sub_resource type="NoiseTexture2D" id="spots"]
+width = 512
+height = 512
+generate_mipmaps = true
+seamless = true
+noise = SubResource("spots_noise")
+
+[sub_resource type="FastNoiseLite" id="waves_noise"]
+seed = 7
+noise_type = 0
+frequency = 0.018
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="waves"]
+width = 512
+height = 512
+generate_mipmaps = true
+seamless = true
+as_normal_map = true
+bump_strength = 6.0
+noise = SubResource("waves_noise")
+
+[sub_resource type="ShaderMaterial" id="green_ground"]
+shader = ExtResource("4")
+shader_parameter/spots = SubResource("spots")
+
+[sub_resource type="ShaderMaterial" id="dark_ground"]
+shader = ExtResource("4")
+shader_parameter/sand = Color(0.36, 0.33, 0.32, 1)
+shader_parameter/grass = Color(0.29, 0.5, 0.25, 1)
+shader_parameter/dry_grass = Color(0.43, 0.56, 0.27, 1)
+shader_parameter/rock = Color(0.36, 0.32, 0.31, 1)
+shader_parameter/top = Color(0.35, 0.25, 0.23, 1)
+shader_parameter/top_height = 270.0
+shader_parameter/spots = SubResource("spots")
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("5")
+shader_parameter/waves = SubResource("waves")
+shader_parameter/spots = SubResource("spots")
+
+[sub_resource type="PlaneMesh" id="sea"]
+material = SubResource("water")
+size = Vector2(60000, 60000)
+subdivide_width = 24
+subdivide_depth = 24
+
+[sub_resource type="StandardMaterial3D" id="tarmac"]
+albedo_color = Color(0.27, 0.29, 0.32, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.93, 0.93, 0.9, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="lights"]
+albedo_color = Color(1, 0.95, 0.8, 1)
+emission_enabled = true
+emission = Color(1, 0.85, 0.55, 1)
+emission_energy_multiplier = 0.4
+
+[node name="World" type="Node3D"]
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500, 0, -2000)
+cast_shadow = 0
+mesh = SubResource("sea")
+
+[node name="HomeRunway" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 6, 0)
+script = ExtResource("2")
+tarmac = SubResource("tarmac")
+paint = SubResource("paint")
+lights = SubResource("lights")
+
+[node name="SummitRunway" type="Node3D" parent="."]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 1500, 16, -3440)
+script = ExtResource("2")
+length = 520.0
+width = 20.0
+numbers = PackedStringArray("09", "27")
+apron_place = Vector2(-42, 120)
+apron_size = Vector2(44, 70)
+tarmac = SubResource("tarmac")
+paint = SubResource("paint")
+lights = SubResource("lights")
+
+[node name="Crescent" type="StaticBody3D" parent="." node_paths=PackedStringArray("runway")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -900, 0, 0)
+script = ExtResource("1")
+ground_material = SubResource("green_ground")
+runway = NodePath("../HomeRunway")
+variety = 3
+
+[node name="Hangar" type="Node3D" parent="Crescent"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 995, 0, 285)
+script = ExtResource("3")
+model = "Hangar"
+room = 14
+
+[node name="House1" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.866025, 0, -0.500000, 0, 1, 0, 0.500000, 0, -0.866025, 708, 0, -506)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House2" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.719340, 0, 0.694658, 0, 1, 0, -0.694658, 0, -0.719340, 723, 0, -585)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House3" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.694658, 0, -0.719340, 0, 1, 0, 0.719340, 0, -0.694658, 637, 0, -581)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House4" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, 644, 0, -664)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House5" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.829038, 0, 0.559193, 0, 1, 0, -0.559193, 0, -0.829038, 566, 0, -658)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House6" type="Node3D" parent="Crescent"]
+transform = Transform3D(0.559193, 0, 0.829038, 0, 1, 0, -0.829038, 0, 0.559193, 563, 0, -740)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House7" type="Node3D" parent="Crescent"]
+transform = Transform3D(0.681998, 0, 0.731354, 0, 1, 0, -0.731354, 0, 0.681998, 478, 0, -729)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House8" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, -0.939693, 452, 0, -807)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House9" type="Node3D" parent="Crescent"]
+transform = Transform3D(0.559193, 0, 0.829038, 0, 1, 0, -0.829038, 0, 0.559193, 761, 0, 543)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House10" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.694658, 0, 0.719340, 0, 1, 0, -0.719340, 0, -0.694658, 679, 0, 560)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House11" type="Node3D" parent="Crescent"]
+transform = Transform3D(-0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, -0.642788, 681, 0, 648)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="Lighthouse" type="Node3D" parent="Crescent"]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -358, 0, -826)
+script = ExtResource("8")
+model = "Lighthouse"
+room = 6
+
+[node name="Summit" type="StaticBody3D" parent="." node_paths=PackedStringArray("runway")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1500, 0, -4200)
+script = ExtResource("1")
+shape = 1
+radius = 880.0
+peak = 430.0
+variety = 11
+flat_width = 68.0
+flat_edge = 110.0
+ground_material = SubResource("dark_ground")
+runway = NodePath("../SummitRunway")
+palms = 350
+trees = 1900
+rocks = 320
+
+[node name="Shed" type="Node3D" parent="Summit"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -130, 0, 685)
+script = ExtResource("3")
+model = "HouseB"
+room = 6
+
+[node name="House1" type="Node3D" parent="Summit"]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 250, 0, 640)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House2" type="Node3D" parent="Summit"]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 285, 0, 600)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House3" type="Node3D" parent="Summit"]
+transform = Transform3D(0.981627, 0, -0.190809, 0, 1, 0, 0.190809, 0, 0.981627, 325, 0, 645)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House4" type="Node3D" parent="Summit"]
+transform = Transform3D(0.034899, 0, 0.999391, 0, 1, 0, -0.999391, 0, 0.034899, 365, 0, 600)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House5" type="Node3D" parent="Summit"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 400, 0, 650)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House6" type="Node3D" parent="Summit"]
+transform = Transform3D(0.987688, 0, -0.156434, 0, 1, 0, 0.156434, 0, 0.987688, 330, 0, 560)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House7" type="Node3D" parent="Summit"]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 440, 0, 600)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="House8" type="Node3D" parent="Summit"]
+transform = Transform3D(0.981627, 0, 0.190809, 0, 1, 0, -0.190809, 0, 0.981627, 285, 0, 690)
+script = ExtResource("3")
+model = "HouseB"
+
+[node name="House9" type="Node3D" parent="Summit"]
+transform = Transform3D(-0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, -0.994522, -330, 0, 655)
+script = ExtResource("3")
+model = "HouseC"
+
+[node name="House10" type="Node3D" parent="Summit"]
+transform = Transform3D(0.999848, 0, 0.017452, 0, 1, 0, -0.017452, 0, 0.999848, -365, 0, 610)
+script = ExtResource("3")
+model = "HouseA"
+
+[node name="Boat1" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -1150, 0, 180)
+script = ExtResource("6")
+circle = 90.0
+
+[node name="Boat2" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -760, 0, -260)
+script = ExtResource("6")
+circle = 60.0
+
+[node name="Boat3" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 250, 0, -900)
+script = ExtResource("6")
+circle = 150.0
+
+[node name="Boat4" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1200, 0, -3050)
+script = ExtResource("6")
+circle = 110.0
+
+[node name="Boat5" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 2650, 0, -3500)
+script = ExtResource("6")
+circle = 160.0
+
+[node name="Boat6" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 700, 0, -2200)
+script = ExtResource("6")
+circle = 200.0
+
+[node name="Gulls1" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -1255, 24, -820)
+script = ExtResource("7")
+
+[node name="Gulls2" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 120, 22, -520)
+script = ExtResource("7")
+
+[node name="Gulls3" type="Node3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1900, 30, -3330)
+script = ExtResource("7")
