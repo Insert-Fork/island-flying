@@ -69,6 +69,117 @@
       ]
     },
     {
+      "title": "1. It flies like a real one",
+      "description": "Physics from the shape of the plane, with published numbers as tests.",
+      "note": "Part of making it a real simulator. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Turbulence that follows a real model",
+          "what": "Replace the made-up gusts with the Dryden model, and let each part of the wing feel its own gust.",
+          "done": "The strength at each height matches the published tables, a test checks it, and a gust can drop one wing.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Check take-off and landing distances",
+          "what": "Measure the roll and the distance to clear 50 feet on tarmac and on grass, with different weights.",
+          "done": "The report prints them, they're close to the handbook of a similar plane, and a test covers it.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Check how it moves after you let go",
+          "what": "Compare the slow and the fast oscillations, the turn back to level and the rolling with JSBSim or with published data.",
+          "done": "The report prints the time and the damping of each one, with the source next to it.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Spins that start and stop like real ones",
+          "what": "Find what's missing for a steady spin, such as the tail in the shadow of the wing.",
+          "done": "It enters, stays and recovers with the steps in a handbook, and a test covers it.",
+          "labels": []
+        },
+        {
+          "title": "Break what you push too far",
+          "what": "Flaps that break over their speed, a propeller that hits the ground and wings with a limit.",
+          "done": "Going over a limit breaks that part, the plane still flies as it would without it, and tests cover it.",
+          "labels": []
+        },
+        {
+          "title": "Add a second plane with only a file",
+          "what": "A plane quite different from the trainer, such as a heavier one or one with a tail wheel.",
+          "done": "It needs no new code, or the new code is for every plane, and its report is close to a real one.",
+          "labels": [
+            "good first issue"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. You operate it like a real one",
+      "description": "Engine, fuel, electricity, radios and checklists.",
+      "note": "Part of making it a real simulator. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Start the engine with its real steps",
+          "what": "Master switch, fuel, mixture, magnetos and starter, with the mouse or with keys.",
+          "done": "You can start it cold and stop it with the mixture, and doing it in the wrong order doesn't work.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Temperatures and oil",
+          "what": "Oil, cylinders and exhaust heat up and cool down with power, air and mixture.",
+          "done": "The dials show them, climbing slowly on a hot day heats the engine, and the numbers have a source.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Ice in the carburettor",
+          "what": "It takes power away on humid days, and the heat lever removes it.",
+          "done": "You can lose power to ice and get it back, and a test covers it.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Radios and navigation",
+          "what": "A VOR on an island, its frequency on the radio and its needle in the cockpit.",
+          "done": "You can find the other island without looking outside.",
+          "labels": []
+        }
+      ]
+    },
+    {
+      "title": "4. A big world",
+      "description": "Ground that loads while you fly, with no loss of precision far from the start.",
+      "note": "Part of making it a real simulator. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Keep precision far from the start",
+          "what": "Move the world under the plane when it gets far, so nothing shakes.",
+          "done": "Flying 500 km away feels the same as at the start, and a test covers it.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Load the ground in pieces",
+          "what": "Replace the two fixed islands with pieces that load and go as you fly.",
+          "done": "An archipelago of 100 km loads without stopping the game on the slowest PC that we support.",
+          "labels": [
+            "help wanted"
+          ]
+        }
+      ]
+    },
+    {
       "title": "Community",
       "description": "What comes next. The ideas with the most votes go first.",
       "note": "An idea for after the first version. Add a 👍 if you want it, and the most voted ones go first.",

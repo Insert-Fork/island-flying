@@ -1,14 +1,14 @@
 # Island flying
 
-Small planes, short runways and bad weather, carrying whatever people need between islands.
+A free, open source flight simulator made by its community. Small planes, real physics and people waiting for what you carry.
 
-**You can take deliveries between two islands in a small plane.**
+**You can fly a small plane with realistic physics and take deliveries between two islands.** The islands are made up, and the plane's numbers are compared with published data of real ones.
 
 **[Download the latest version for Windows](https://github.com/Insert-Fork/island-flying/releases/download/latest-build/island-flying-windows.zip).** It updates every time a change is accepted. Windows may warn you that it doesn't know the app, because we don't sign our builds yet.
 
 You can also [try it in your browser](https://insert-fork.github.io/island-flying/), with simpler graphics.
 
-[What we're making](VISION.md) explains how the game should feel and look.
+[What we're making](VISION.md) explains the goal, and the [roadmap](ROADMAP.md) says what comes first. You can also [add your own plane](game/aircraft/README.md) without writing code.
 
 ## First version
 
