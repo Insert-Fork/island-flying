@@ -1,38 +1,68 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/field/field.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/plane/plane.tscn" id="3"]
+[ext_resource type="Script" path="res://game/plane/player_controls.gd" id="4"]
+[ext_resource type="Script" path="res://game/plane/chase_camera.gd" id="5"]
+[ext_resource type="Script" path="res://game/ui/flight_readout.gd" id="6"]
 
-[node name="Main" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[sub_resource type="LabelSettings" id="big"]
+font_size = 34
+outline_size = 8
+outline_color = Color(0.1, 0.15, 0.25, 0.7)
+
+[sub_resource type="LabelSettings" id="small"]
+font_size = 22
+outline_size = 6
+outline_color = Color(0.1, 0.15, 0.25, 0.7)
+
+[node name="Main" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -60.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 72
-text = "Game"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Field" parent="." instance=ExtResource("2")]
 
-[node name="Note" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+[node name="Plane" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 400)
+
+[node name="PlayerControls" type="Node" parent="Plane"]
+script = ExtResource("4")
+
+[node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("plane")]
+current = true
+fov = 65.0
+near = 0.2
+far = 12000.0
+script = ExtResource("5")
+plane = NodePath("../Plane")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Screen" node_paths=PackedStringArray("plane")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = 70.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
-text = "Nothing to play yet. Take a task and change that."
+offset_left = -500.0
+offset_top = -90.0
+offset_right = 500.0
+offset_bottom = -40.0
+label_settings = SubResource("big")
 horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("6")
+plane = NodePath("../../Plane")
+
+[node name="Help" type="Label" parent="Screen"]
+offset_left = 40.0
+offset_top = 32.0
+offset_right = 800.0
+offset_bottom = 300.0
+text = "W / S: throttle
+Down / Up: nose up / down
+Left / Right: roll
+A / D: rudder
+R: start again
+
+To take off, hold W. At about 110 km/h, hold Down to lift off, then tap it to keep climbing."
+label_settings = SubResource("small")

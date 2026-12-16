@@ -2,9 +2,9 @@
 
 Small planes, short runways and bad weather, carrying whatever people need between islands.
 
-**Nothing to play yet.** The project opens, the checks run and the first tasks are waiting.
+**You can fly a simple plane over a flat field.** The islands, the wind and the deliveries are still to come.
 
-**[Download the latest version for Windows](https://github.com/Insert-Fork/island-flying/releases/download/latest-build/island-flying-windows.zip).** It updates every time a change is accepted. For now it only shows a start screen. Windows may warn you that it doesn't know the app, because we don't sign our builds yet.
+**[Download the latest version for Windows](https://github.com/Insert-Fork/island-flying/releases/download/latest-build/island-flying-windows.zip).** It updates every time a change is accepted. Windows may warn you that it doesn't know the app, because we don't sign our builds yet.
 
 You can also [try it in your browser](https://insert-fork.github.io/island-flying/), with simpler graphics.
 
