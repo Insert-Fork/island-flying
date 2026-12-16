@@ -119,6 +119,51 @@ func test_model_moves_with_the_controls() -> void:
 		assert_object(model.find_child(part)).override_failure_message("No %s" % part).is_not_null()
 
 
+func test_gentle_landing_works_and_hard_one_breaks_the_plane() -> void:
+	assert_bool(await _touch_down_at(1.0)).is_false()
+	assert_float(_plane.position.y).is_equal_approx(PARKED_HEIGHT, 0.3)
+	before_test()
+	assert_bool(await _touch_down_at(6.0)).is_true()
+
+
+func test_hitting_a_wing_breaks_the_plane() -> void:
+	_plane.position = Vector3(0.0, 3.5, 0.0)
+	_plane.rotation.z = deg_to_rad(80.0)
+	_plane.linear_velocity = Vector3(0.0, -1.0, -30.0)
+	add_child(_plane)
+	await _wait(2.0)
+	assert_bool(_plane.is_broken).is_true()
+
+
+func test_brakes_stop_the_plane_sooner() -> void:
+	var rolled: Array[float] = []
+	for brake: float in [0.0, 1.0]:
+		before_test()
+		_plane.position = Vector3(0.0, PARKED_HEIGHT, 400.0)
+		_plane.linear_velocity = Vector3(0.0, 0.0, -18.0)
+		add_child(_plane)
+		_plane.throttle = 0.06
+		_plane.brake = brake
+		await _wait(5.0)
+		rolled.append(400.0 - _plane.position.z)
+	assert_float(rolled[1]).is_less(rolled[0] * 0.6)
+
+
+func test_flaps_let_it_fly_slower() -> void:
+	add_child(_plane)
+	var wing: AeroSurface = _plane.get_node("LeftWing")
+	var angle: float = deg_to_rad(10.0)
+	assert_float(wing.lift_at(angle, 0.0, 1.0)).is_greater(wing.lift_at(angle) * 1.3)
+
+
+func test_the_nose_wheel_steers() -> void:
+	_park()
+	_plane.throttle = 0.35
+	_plane.yaw = 1.0
+	await _wait(3.0)
+	assert_float(_heading().x).is_greater(0.3)
+
+
 ## Somebody with a keyboard can only pull the stick all the way.
 func test_climbs_away_after_one_press() -> void:
 	_park()
@@ -169,14 +214,20 @@ func test_takes_off_flies_a_circle_and_comes_back() -> void:
 	assert_float(farthest).is_greater(200.0)
 	assert_float(start.distance_to(_plane.position)).is_less(150.0)
 
-	# Come back down and roll to a stop.
+	# Come back down, touch down gently and brake.
+	var landings: Array[float] = []
+	_plane.touched_down.connect(func(sink: float) -> void: landings.append(sink))
 	_plane.throttle = 0.0
-	for i: int in 180 * TICKS:
+	_plane.flaps = 1.0
+	for i: int in 120 * TICKS:
 		_hold(PARKED_HEIGHT, 0.0)
+		_plane.brake = 1.0 if _plane.is_on_ground() else 0.0
 		await _wait(STEP)
-		if _plane.speed() < 2.0:
+		if _plane.speed() < 1.0:
 			break
-	assert_float(_plane.speed()).is_less(2.0)
+	assert_float(_plane.speed()).is_less(1.0)
+	assert_array(landings).is_not_empty()
+	assert_bool(_plane.is_broken).is_false()
 	assert_float(_plane.position.y).is_equal_approx(PARKED_HEIGHT, 0.1)
 	assert_float(_plane.global_basis.y.y).is_greater(0.99)
 
@@ -191,6 +242,17 @@ func _start_in_the_air() -> void:
 	_plane.linear_velocity = Vector3(0.0, 0.0, -44.0)
 	_plane.throttle = 0.6
 	add_child(_plane)
+
+
+## Comes down at this speed in metres per second, and says if the plane broke.
+func _touch_down_at(sink: float) -> bool:
+	_plane.position = Vector3(0.0, PARKED_HEIGHT + 0.3, 400.0)
+	_plane.rotation.x = deg_to_rad(4.0)
+	_plane.linear_velocity = Vector3(0.0, -sink, -24.0)
+	add_child(_plane)
+	_plane.brake = 1.0
+	await _wait(5.0)
+	return _plane.is_broken
 
 
 func _wait(seconds: float) -> void:

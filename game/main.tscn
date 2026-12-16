@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/plane/player_controls.gd" id="4"]
 [ext_resource type="Script" path="res://game/plane/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://game/ui/flight_readout.gd" id="6"]
+[ext_resource type="Script" path="res://game/ui/messages.gd" id="7"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.2, 0.45, 0.78, 1)
@@ -82,18 +83,31 @@ horizontal_alignment = 1
 script = ExtResource("6")
 plane = NodePath("../../Plane")
 
+[node name="Messages" type="Label" parent="Screen"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -700.0
+offset_top = 190.0
+offset_right = 700.0
+offset_bottom = 320.0
+label_settings = SubResource("big")
+horizontal_alignment = 1
+script = ExtResource("7")
+
 [node name="Help" type="Label" parent="Screen"]
 offset_left = 40.0
 offset_top = 32.0
 offset_right = 800.0
-offset_bottom = 360.0
+offset_bottom = 420.0
 text = "W / S: throttle
 Down / Up: nose up / down
 Left / Right: roll
-A / D: rudder
-C: change the view
-Mouse: drag to look around, scroll to zoom
-R: start again
+A / D: rudder and nose wheel
+F: flaps    Space: brakes
+C: change the view    Mouse: look around
+R: start again    H: hide this
 
-To take off, hold W. At about 110 km/h, hold Down to lift off, then tap it to keep climbing."
+To take off, hold W. At about 110 km/h, hold Down to lift off, then tap it to keep climbing.
+To land, come in at about 110 km/h with flaps and touch down gently."
 label_settings = SubResource("small")
