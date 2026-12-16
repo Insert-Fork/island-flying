@@ -4,6 +4,8 @@ Small planes, short runways and bad weather, carrying whatever people need betwe
 
 **Nothing to play yet.** The project opens, the checks run and the first tasks are waiting.
 
+**[Open the latest version in your browser](https://insert-fork.github.io/island-flying/).** It updates every time a change is accepted. For now it only shows a start screen.
+
 ## First version
 
 One plane and two islands, from take-off to landing. In the first version you can:
