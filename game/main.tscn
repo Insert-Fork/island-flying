@@ -57,11 +57,13 @@ plane = NodePath("../../Plane")
 offset_left = 40.0
 offset_top = 32.0
 offset_right = 800.0
-offset_bottom = 300.0
+offset_bottom = 360.0
 text = "W / S: throttle
 Down / Up: nose up / down
 Left / Right: roll
 A / D: rudder
+C: change the view
+Mouse: drag to look around, scroll to zoom
 R: start again
 
 To take off, hold W. At about 110 km/h, hold Down to lift off, then tap it to keep climbing."
