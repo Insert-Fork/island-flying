@@ -1,0 +1,5 @@
+.godot/
+addons/gdUnit4/
+reports/
+build/
+.DS_Store

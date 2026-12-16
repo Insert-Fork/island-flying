@@ -1,0 +1,6 @@
+# Changes to these files need a review from a maintainer of Insert Fork.
+# They decide what agents and automatic checks do, so a bad change here can harm people.
+/AGENTS.md        @victorelexpe
+/.github/         @victorelexpe
+/tools/           @victorelexpe
+/project.godot    @victorelexpe

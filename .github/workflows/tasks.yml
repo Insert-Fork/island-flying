@@ -1,0 +1,22 @@
+name: Open the starting tasks
+
+# Creates the milestones and issues listed in .github/tasks.json that don't exist yet.
+on:
+  push:
+    branches: [main]
+    paths: [.github/tasks.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/open_tasks.py
+        env:
+          GH_TOKEN: ${{ github.token }}

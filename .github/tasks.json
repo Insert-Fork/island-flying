@@ -1,0 +1,95 @@
+{
+  "repo": "formula-racing",
+  "milestones": [
+    {
+      "title": "Core",
+      "description": "What the first version needs. We build all of this, with no vote.",
+      "note": "Part of the first version. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Drive a simple car on a flat surface",
+          "what": "A box with four wheels is enough. Steering, throttle and brake, with a camera that follows.",
+          "done": "You can drive around, stop and turn with a keyboard without the car flipping or shaking.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Gamepad and steering wheel support",
+          "what": "Analog steering, throttle and brake, with a setting for dead zone and steering range.",
+          "done": "A gamepad and a wheel with pedals both work, and you can swap between them without restarting.",
+          "labels": []
+        },
+        {
+          "title": "Tyre grip, braking and weight transfer",
+          "what": "Tyres should lose grip gradually, and weight should move when you brake, accelerate and turn.",
+          "done": "Braking too late makes you run wide, and tests cover stopping distance and top cornering speed.",
+          "labels": []
+        },
+        {
+          "title": "Model an original single-seater",
+          "what": "Our own design, with no real team, sponsor or existing car. Wheels have to be separate objects.",
+          "done": "A .glb of the car is in the game, with a .blend source and wheels that turn and steer.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Design the first circuit",
+          "what": "An original circuit with a fast straight, a slow corner and one corner people will argue about.",
+          "done": "You can drive a full lap without getting stuck, and it has kerbs and run-off areas.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Lap times and a ghost of your best lap",
+          "what": "Count laps fairly, show the current and best times, and replay the best lap as a ghost.",
+          "done": "Cutting the circuit doesn't count, the best lap survives a restart, and tests cover both.",
+          "labels": []
+        },
+        {
+          "title": "Engine and tyre sound",
+          "what": "Engine sound that follows the revs, and tyres you can hear before they let go.",
+          "done": "You can tell you're about to lose grip with your eyes closed, and every sound has a clear license.",
+          "labels": [
+            "good first issue"
+          ]
+        },
+        {
+          "title": "Play it in the browser after every change",
+          "what": "Export the game to the web from GitHub and publish it, so anyone can try the latest version from a link.",
+          "done": "Merging a change updates a public link, and the game loads and plays there.",
+          "labels": [
+            "help wanted"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Community",
+      "description": "What comes next. The ideas with the most votes go first.",
+      "note": "An idea for after the first version. Add a 👍 if you want it, and the most voted ones go first.",
+      "tasks": [
+        {
+          "title": "Rain",
+          "what": "A wet circuit with less grip and a line that dries.",
+          "done": "Wet and dry laps need different driving.",
+          "labels": []
+        },
+        {
+          "title": "Race against other cars",
+          "what": "Cars controlled by the game that follow the circuit and leave you room.",
+          "done": "You can finish a five-lap race against five cars.",
+          "labels": []
+        },
+        {
+          "title": "Circuit editor",
+          "what": "Let people draw their own circuit and share it as a file.",
+          "done": "Someone can open and race a circuit made by another person.",
+          "labels": []
+        }
+      ]
+    }
+  ]
+}
