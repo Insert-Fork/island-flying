@@ -4,7 +4,11 @@ Small planes, short runways and bad weather, carrying whatever people need betwe
 
 **Nothing to play yet.** The project opens, the checks run and the first tasks are waiting.
 
-**[Open the latest version in your browser](https://insert-fork.github.io/island-flying/).** It updates every time a change is accepted. For now it only shows a start screen.
+**[Download the latest version for Windows](https://github.com/Insert-Fork/island-flying/releases/download/latest-build/island-flying-windows.zip).** It updates every time a change is accepted. For now it only shows a start screen. Windows may warn you that it doesn't know the app, because we don't sign our builds yet.
+
+You can also [try it in your browser](https://insert-fork.github.io/island-flying/), with simpler graphics.
+
+[What we're making](VISION.md) explains how the game should feel and look.
 
 ## First version
 
@@ -36,6 +40,7 @@ It will follow [AGENTS.md](AGENTS.md). You choose the task, you play the result 
 
 - **[Core](https://github.com/Insert-Fork/island-flying/issues?q=is%3Aissue+milestone%3ACore):** what the first version needs. We build all of it, with no vote.
 - **[Community](https://github.com/Insert-Fork/island-flying/issues?q=is%3Aissue+milestone%3ACommunity+sort%3Areactions-%2B1-desc):** what comes next. Add a 👍 to the ideas you want, and the most voted ones go first.
+- **Mac and Linux:** each has its own milestone, for people who want to bring the game there.
 - **[Milestones](https://github.com/Insert-Fork/island-flying/milestones):** how far along we are.
 
 ## Looking for a lead

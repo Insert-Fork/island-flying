@@ -92,6 +92,52 @@
           "labels": []
         }
       ]
+    },
+    {
+      "title": "Mac",
+      "description": "Bring the game to Mac. Windows comes first, so this can go at its own pace.",
+      "note": "Part of the Mac version. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Build the game for Mac after every change",
+          "what": "Add a Mac build to the automatic downloads, next to the Windows one.",
+          "done": "Merging a change updates a public download, and the game opens on a Mac.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Play it on a Mac and report what breaks",
+          "what": "Try the controls, the graphics and the sound, and note the computer you used.",
+          "done": "There is an issue for each problem, with steps to repeat it.",
+          "labels": [
+            "good first issue"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Linux",
+      "description": "Bring the game to Linux. Windows comes first, so this can go at its own pace.",
+      "note": "Part of the Linux version. Comment here before you start, so nobody else does the same work.",
+      "tasks": [
+        {
+          "title": "Build the game for Linux after every change",
+          "what": "Add a Linux build to the automatic downloads, next to the Windows one.",
+          "done": "Merging a change updates a public download, and the game opens on Linux.",
+          "labels": [
+            "help wanted"
+          ]
+        },
+        {
+          "title": "Play it on Linux and report what breaks",
+          "what": "Try the controls, the graphics and the sound, and note the computer you used.",
+          "done": "There is an issue for each problem, with steps to repeat it.",
+          "labels": [
+            "good first issue"
+          ]
+        }
+      ]
     }
   ]
 }

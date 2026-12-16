@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 func test_uses_the_shared_setup() -> void:
 	assert_str(ProjectSettings.get_setting("physics/3d/physics_engine")).is_equal("Jolt Physics")
 	assert_int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second")).is_equal(120)
+	assert_str(ProjectSettings.get_setting("rendering/renderer/rendering_method")).is_equal("forward_plus")
 
 
 func test_main_scene_opens() -> void:

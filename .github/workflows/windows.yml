@@ -1,0 +1,93 @@
+# Builds the game for Windows after every accepted change, so anyone can download and play the latest version.
+name: Build for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+env:
+  GAME: island-flying
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the export template between runs
+        id: template
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-4.7.2-windows-x86_64
+      - name: Get the export template
+        if: steps.template.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
+          unzip -qj "$RUNNER_TEMP/templates.tpz" templates/version.txt templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe -d ~/.local/share/godot/export_templates/4.7.2.stable
+          rm "$RUNNER_TEMP/templates.tpz"
+      - name: Get Godot
+        run: |
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP"
+          rm godot.zip
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Check the project
+        run: bash tools/check.sh
+      - name: Build the game
+        run: |
+          mkdir -p build/windows
+          "$GODOT" --headless --path . --export-release Windows "build/windows/$GAME.exe"
+          test -s "build/windows/$GAME.exe"
+          cp LICENSE build/windows/
+          cd build/windows && zip -qr "../$GAME-windows.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: build/${{ env.GAME }}-windows.zip
+          retention-days: 3
+
+  open:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - name: Open the game on Windows
+        shell: pwsh
+        run: |
+          Expand-Archive "$env:GAME-windows.zip" game
+          $run = Start-Process "game/$env:GAME.exe" -ArgumentList "--headless", "--quit-after", "120" -PassThru
+          $null = $run.Handle
+          if (-not $run.WaitForExit(60000)) { $run.Kill(); throw "The game didn't close after a minute." }
+          if ($run.ExitCode -ne 0) { throw "The game closed with error $($run.ExitCode)." }
+
+  publish:
+    needs: open
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest-build --cleanup-tag --yes || true
+          gh release create latest-build "$GAME-windows.zip" --prerelease --target "$GITHUB_SHA" --title "Latest version for Windows" --notes "Made automatically from the last accepted change. Unzip it and open $GAME.exe."

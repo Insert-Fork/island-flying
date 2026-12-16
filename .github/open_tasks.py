@@ -1,4 +1,7 @@
-"""Creates the milestones and issues in tasks.json. Safe to run again: it skips what exists."""
+"""Creates the milestones and issues in tasks.json. Safe to run again: it skips what exists.
+
+A task with "was" replaces the title and text of the issue that has that title.
+"""
 import json
 import os
 import pathlib
@@ -26,7 +29,7 @@ def main():
         return
 
     milestones = {m["title"]: m["number"] for m in api("milestones?state=all&per_page=100")}
-    issues = {i["title"] for i in api("issues?state=all&per_page=100")}
+    issues = {i["title"]: i["number"] for i in api("issues?state=all&per_page=100")}
     for milestone in plan["milestones"]:
         title = milestone["title"]
         if title not in milestones:
@@ -34,9 +37,13 @@ def main():
             milestones[title] = made["number"]
             print(f"Milestone: {title}")
         for task in milestone["tasks"]:
+            body = f"{task['what']}\n\n**Done when**\n{task['done']}\n\n{milestone['note']}"
+            if task.get("was") in issues:
+                api(f"issues/{issues[task['was']]}", "PATCH", title=task["title"], body=body)
+                print(f"Updated: {task['title']}")
+                continue
             if task["title"] in issues:
                 continue
-            body = f"{task['what']}\n\n**Done when**\n{task['done']}\n\n{milestone['note']}"
             api("issues", "POST", title=task["title"], body=body,
                 milestone=milestones[title], labels=task.get("labels", []))
             print(f"Task: {task['title']}")
