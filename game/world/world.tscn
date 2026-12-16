@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/world/lighthouse.gd" id="8"]
 [ext_resource type="Script" path="res://game/world/wind.gd" id="9"]
 [ext_resource type="Script" path="res://game/world/windsock.gd" id="10"]
+[ext_resource type="Script" path="res://game/world/shore_sound.gd" id="11"]
 
 [sub_resource type="FastNoiseLite" id="spots_noise"]
 noise_type = 3
@@ -314,3 +315,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1500, 0, -4200)
 script = ExtResource("9")
 sea = SubResource("water")
 
+[node name="ShoreSound" type="Node" parent="."]
+script = ExtResource("11")

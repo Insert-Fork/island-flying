@@ -10,6 +10,7 @@ var _birds: Array[Node3D] = []
 
 
 func _ready() -> void:
+	add_child(Sounds.place("gulls", 0.5, 350.0))
 	for i: int in count:
 		var bird: Node3D = Node3D.new()
 		for part: String in ["GullBody", "GullLeft", "GullRight"]:

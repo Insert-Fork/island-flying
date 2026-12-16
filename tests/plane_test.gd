@@ -197,6 +197,33 @@ func test_wind_is_the_same_for_everything() -> void:
 	assert_float(wind.steady_at(place).length()).is_greater(wind.steady_at(Vector3(10.0, 0.0, 5.0)).length())
 
 
+func test_you_hear_the_stall_before_it_comes() -> void:
+	_start_in_the_air()
+	var sound: PlaneSound = _plane.get_node("Sound")
+	await _wait(1.0)
+	assert_bool(sound.is_warning()).is_false()
+	_plane.throttle = 0.0
+	var warned_at: float = 0.0
+	for i: int in 25 * TICKS:
+		_plane.pitch = minf(_plane.pitch + 0.15 * STEP, 1.0) if _nose_angle() < 14.0 else 0.2
+		await _wait(STEP)
+		if sound.is_warning():
+			warned_at = _plane.stall_closeness()
+			break
+	assert_float(warned_at).is_between(0.5, 1.3)
+
+
+func test_the_engine_sounds_like_its_power() -> void:
+	_start_in_the_air()
+	var engine: AudioStreamPlayer = _plane.get_node("Sound/Engine")
+	_plane.throttle = 0.1
+	await _wait(10.0)
+	var slow: float = engine.pitch_scale
+	_plane.throttle = 1.0
+	await _wait(10.0)
+	assert_float(engine.pitch_scale).is_greater(slow * 1.3)
+
+
 ## Somebody with a keyboard can only pull the stick all the way.
 func test_climbs_away_after_one_press() -> void:
 	_park()
