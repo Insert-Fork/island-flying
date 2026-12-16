@@ -198,6 +198,8 @@ func _scatter(model: String, count: int, dice: RandomNumberGenerator,
 		var height: float = shape_height(x, z)
 		if height < lowest or height > highest or _distance_from_flat(x, z) < 25.0:
 			continue
+		if _is_on_the_way_down(x, z):
+			continue
 		if slope_at(x, z) > steepest or _is_taken(Vector3(x, height, z)):
 			continue
 		var size: float = dice.randf_range(0.75, 1.3)
@@ -214,6 +216,13 @@ func _scatter(model: String, count: int, dice: RandomNumberGenerator,
 		var places: Array[Transform3D] = []
 		places.assign(groups[part])
 		add_child(Props.many(model, places, visible_to))
+
+
+## True in front of the ends of the runway, where planes come in low.
+func _is_on_the_way_down(x: float, z: float) -> bool:
+	var place: Vector3 = _runway_place * Vector3(x, 0.0, z)
+	var away: float = absf(place.z) - _runway_length * 0.5
+	return away > 0.0 and away < 700.0 and absf(place.x) < 45.0 + away * 0.08
 
 
 func _is_taken(place: Vector3) -> bool:

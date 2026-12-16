@@ -164,6 +164,39 @@ func test_the_nose_wheel_steers() -> void:
 	assert_float(_heading().x).is_greater(0.3)
 
 
+func test_crosswind_needs_a_different_approach() -> void:
+	# To stay over the runway the nose points into the wind, so you have to straighten it to land.
+	var aside: Array[float] = []
+	for strength: float in [0.0, 7.0]:
+		before_test()
+		var wind: Wind = auto_free(Wind.new())
+		wind.direction = 90.0
+		wind.near_speed = strength
+		wind.far_speed = strength
+		add_child(wind)
+		_plane.position = Vector3(0.0, 80.0, 400.0)
+		_plane.linear_velocity = Vector3(0.0, 0.0, -32.0)
+		_plane.throttle = 0.3
+		_plane.flaps = 0.5
+		add_child(_plane)
+		for i: int in 12 * TICKS:
+			_hold(60.0, 0.0)
+			await _wait(STEP)
+		assert_float(absf(_plane.position.x)).is_less(15.0)
+		aside.append(_heading().x)
+		wind.remove_from_group(&"wind")
+	assert_float(absf(aside[0])).is_less(0.02)
+	assert_float(aside[1]).is_less(-0.1)
+
+
+func test_wind_is_the_same_for_everything() -> void:
+	var wind: Wind = auto_free(Wind.new())
+	add_child(wind)
+	var place: Vector3 = Vector3(10.0, 100.0, 5.0)
+	assert_vector(wind.at(place)).is_equal(wind.at(place))
+	assert_float(wind.steady_at(place).length()).is_greater(wind.steady_at(Vector3(10.0, 0.0, 5.0)).length())
+
+
 ## Somebody with a keyboard can only pull the stick all the way.
 func test_climbs_away_after_one_press() -> void:
 	_park()

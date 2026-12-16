@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://game/world/boat.gd" id="6"]
 [ext_resource type="Script" path="res://game/world/gulls.gd" id="7"]
 [ext_resource type="Script" path="res://game/world/lighthouse.gd" id="8"]
+[ext_resource type="Script" path="res://game/world/wind.gd" id="9"]
+[ext_resource type="Script" path="res://game/world/windsock.gd" id="10"]
 
 [sub_resource type="FastNoiseLite" id="spots_noise"]
 noise_type = 3
@@ -174,6 +176,16 @@ script = ExtResource("8")
 model = "Lighthouse"
 room = 6
 
+[node name="WindsockNorth" type="Node3D" parent="Crescent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 872, 0, -370)
+script = ExtResource("10")
+model = "WindsockPole"
+
+[node name="WindsockSouth" type="Node3D" parent="Crescent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 872, 0, 370)
+script = ExtResource("10")
+model = "WindsockPole"
+
 [node name="Summit" type="StaticBody3D" parent="." node_paths=PackedStringArray("runway")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1500, 0, -4200)
 script = ExtResource("1")
@@ -245,6 +257,16 @@ transform = Transform3D(0.999848, 0, 0.017452, 0, 1, 0, -0.017452, 0, 0.999848, 
 script = ExtResource("3")
 model = "HouseA"
 
+[node name="WindsockWest" type="Node3D" parent="Summit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 0, 785)
+script = ExtResource("10")
+model = "WindsockPole"
+
+[node name="WindsockEast" type="Node3D" parent="Summit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215, 0, 785)
+script = ExtResource("10")
+model = "WindsockPole"
+
 [node name="Boat1" type="Node3D" parent="."]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -1150, 0, 180)
 script = ExtResource("6")
@@ -286,3 +308,9 @@ script = ExtResource("7")
 [node name="Gulls3" type="Node3D" parent="."]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1900, 30, -3330)
 script = ExtResource("7")
+
+[node name="Wind" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1500, 0, -4200)
+script = ExtResource("9")
+sea = SubResource("water")
+

@@ -61,6 +61,8 @@ var is_in_the_sea: bool = false
 var load_factor: float = 1.0
 
 var _time_in_the_air: float = 0.0
+var _wind: Wind
+var _blown: Vector3 = Vector3.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 
 @onready var _left_wing: AeroSurface = $LeftWing
@@ -77,6 +79,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _wind == null:
+		_wind = get_tree().get_first_node_in_group(&"wind") as Wind
+	_blown = _wind.at(global_position) if _wind != null else Vector3.ZERO
 	var forward: Vector3 = -global_basis.z
 	var forward_speed: float = maxf(air_velocity().dot(forward), 0.0)
 	var power: float = 0.0 if is_broken else throttle
@@ -102,7 +107,7 @@ func _physics_process(delta: float) -> void:
 
 ## How the plane moves through the air, in metres per second.
 func air_velocity() -> Vector3:
-	return linear_velocity
+	return linear_velocity - _blown
 
 
 ## Speed through the air, in metres per second.

@@ -38,7 +38,9 @@ void fragment() {
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 #endif
 	vec3 bottom = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).xyz;
-	float water = max(place.y - bottom.y, 0.0);
+	// Things above the water, such as trees in front of it, say nothing about how deep it is.
+	float water = place.y - bottom.y;
+	water = water < -0.05 ? 100.0 : max(water, 0.0);
 
 	float murk = 1.0 - exp(-water * 0.16);
 	vec3 color = mix(shallow, deep, smoothstep(0.1, 1.0, murk));
@@ -49,7 +51,7 @@ void fragment() {
 	// White caps when it blows, in streaks along the wind.
 	float streak = texture(spots, (vec2(spot.x, spot.y * 3.0) - move * 1.5) / 90.0).r;
 	float cap = texture(spots, (spot - move * 2.0) / 14.0).r;
-	float caps = smoothstep(0.62, 0.80, cap * 0.6 + streak * 0.5) * smoothstep(2.5, 9.0, strength);
+	float caps = smoothstep(0.70, 0.86, cap * 0.6 + streak * 0.5) * smoothstep(3.0, 10.0, strength) * 0.8;
 	float white = clamp(edge + caps, 0.0, 1.0);
 
 	ALBEDO = mix(color, foam, white);
