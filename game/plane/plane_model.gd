@@ -7,13 +7,8 @@ extends Node3D
 @export var elevator_angle: float = 22.0
 @export var rudder_angle: float = 24.0
 @export var flap_angle: float = 34.0
-## Propeller speed with the engine idling and at full power, in turns per second.
-@export var idle_speed: float = 2.0
-@export var full_speed: float = 38.0
 ## Above this speed you see a blur instead of the blades, in turns per second.
 @export var blur_speed: float = 8.0
-## How quickly the propeller changes speed. Lower feels heavier.
-@export var engine_response: float = 2.5
 
 ## True when you look from the inside: the body goes away and the cockpit takes its place.
 var seen_from_inside: bool = false:
@@ -77,12 +72,11 @@ func _process(delta: float) -> void:
 	var flap: Basis = Basis(Vector3.RIGHT, deg_to_rad(flap_angle) * _plane.flaps_now)
 	_left_flap.basis = _left_flap_rest * flap
 	_right_flap.basis = _right_flap_rest * flap
-	_elevator.rotation.x = deg_to_rad(elevator_angle) * -_plane.pitch
+	_elevator.rotation.x = deg_to_rad(elevator_angle) * -clampf(_plane.pitch + _plane.trim, -1.0, 1.0)
 	_rudder.basis = _rudder_rest * Basis(Vector3.UP, deg_to_rad(rudder_angle) * _plane.yaw)
 	_nose_gear.rotation.y = _nose_wheel.rotation.y
 
-	var wanted: float = 0.0 if _plane.is_broken else lerpf(idle_speed, full_speed, _plane.throttle)
-	_propeller_speed = lerpf(_propeller_speed, wanted, 1.0 - exp(-engine_response * delta))
+	_propeller_speed = _plane.model.engine.turns
 	_propeller.rotate_object_local(Vector3.FORWARD, TAU * _propeller_speed * delta)
 	_blades.visible = _propeller_speed < blur_speed
 	_blur.visible = not _blades.visible

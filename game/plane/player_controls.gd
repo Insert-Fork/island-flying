@@ -11,8 +11,21 @@ extends Node
 ## Turn on to make up mean nose up, and down mean nose down.
 @export var up_is_nose_up: bool = false
 
+## Keys move the stick all the way, which is too much when flying fast. Above this speed they move it
+## less, in knots. Real pilots do it with their hand.
+@export var full_stick_knots: float = 62.0
+## The trim slowly follows the stick, so you don't have to keep holding it. In full movements per second.
+## 0 turns it off.
+@export var trim_follows: float = 0.10
+## How fast the trim keys move it.
+@export var trim_speed: float = 0.12
 ## Positions of the flaps, one for each press.
 @export var flap_steps: PackedFloat32Array = [0.0, 0.5, 1.0]
+
+var help: PilotHelp = PilotHelp.new()
+
+## Where the player has the stick and the pedals: roll, pitch and yaw.
+var _asked: Vector3 = Vector3.ZERO
 
 @onready var _plane: SmallPlane = get_parent()
 
@@ -27,6 +40,10 @@ func _ready() -> void:
 	_add_action(&"yaw_right", KEY_D, JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_add_action(&"throttle_up", KEY_W, JOY_AXIS_RIGHT_Y, -1.0)
 	_add_action(&"throttle_down", KEY_S, JOY_AXIS_RIGHT_Y, 1.0)
+	_add_button(&"trim_up", KEY_PERIOD, JOY_BUTTON_DPAD_DOWN)
+	_add_button(&"trim_down", KEY_COMMA, JOY_BUTTON_DPAD_UP)
+	_add_button(&"pilot_help", KEY_P, JOY_BUTTON_LEFT_STICK)
+	_add_button(&"ignition", KEY_I, JOY_BUTTON_BACK)
 	_add_button(&"brake", KEY_SPACE, JOY_BUTTON_A)
 	_add_button(&"flaps", KEY_F, JOY_BUTTON_X)
 
@@ -35,9 +52,16 @@ func _physics_process(delta: float) -> void:
 	var wanted_pitch: float = Input.get_axis(&"nose_down", &"nose_up")
 	if up_is_nose_up:
 		wanted_pitch = -wanted_pitch
-	_plane.pitch = _move_stick(_plane.pitch, wanted_pitch, delta)
-	_plane.roll = _move_stick(_plane.roll, Input.get_axis(&"roll_left", &"roll_right"), delta)
-	_plane.yaw = _move_stick(_plane.yaw, Input.get_axis(&"yaw_left", &"yaw_right"), delta)
+	var gentle: float = minf(1.0, pow(full_stick_knots / maxf(_plane.indicated_knots(), 1.0), 2.0))
+	_asked.x = _move_stick(_asked.x, Input.get_axis(&"roll_left", &"roll_right") * sqrt(gentle), delta)
+	_asked.y = _move_stick(_asked.y, wanted_pitch * gentle, delta)
+	_asked.z = _move_stick(_asked.z, Input.get_axis(&"yaw_left", &"yaw_right"), delta)
+	var moved: Vector3 = help.help(_plane, _asked)
+	_plane.roll = moved.x
+	_plane.pitch = moved.y
+	_plane.yaw = moved.z
+	if not _plane.is_on_ground():
+		_plane.trim += (_plane.pitch * trim_follows + Input.get_axis(&"trim_down", &"trim_up") * trim_speed) * delta
 	_plane.throttle += Input.get_axis(&"throttle_down", &"throttle_up") * throttle_speed * delta
 	_plane.brake = move_toward(_plane.brake, Input.get_action_strength(&"brake"), 3.0 * delta)
 
@@ -46,6 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"flaps"):
 		var step: int = flap_steps.find(_plane.flaps)
 		_plane.flaps = flap_steps[(step + 1) % flap_steps.size()]
+	elif event.is_action_pressed(&"pilot_help"):
+		help.is_on = not help.is_on
+	elif event.is_action_pressed(&"ignition") and not _plane.is_broken:
+		_plane.model.engine.ignition = not _plane.model.engine.ignition
 
 
 func _move_stick(now: float, wanted: float, delta: float) -> float:

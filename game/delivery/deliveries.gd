@@ -102,6 +102,9 @@ func _on_touched_down(sink: float) -> void:
 
 
 func _show_places() -> void:
+	if plane.model != null and plane.model.loads.has("cargo"):
+		plane.model.loads["cargo"] = job().weight if state == State.CARRYING else 0.0
+		plane.model.weigh()
 	for node: Node in get_tree().get_nodes_in_group(&"delivery_places"):
 		var here: DeliveryPlace = node as DeliveryPlace
 		here.is_expecting = state != State.FAILED and here == next_place()

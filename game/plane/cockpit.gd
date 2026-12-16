@@ -3,9 +3,9 @@ extends Node3D
 ## The inside of the plane. Every dial shows what the plane is really doing.
 
 ## Degrees on the dial for each unit.
-@export var degrees_per_kmh: float = 330.0 / 260.0
+@export var degrees_per_knot: float = 330.0 / 160.0
 @export var degrees_per_rpm: float = 0.09
-@export var degrees_per_climb: float = 15.0
+@export var degrees_per_climb: float = 7.5
 ## How fast needles move. Lower is lazier.
 @export var needle_speed: float = 8.0
 ## How far the yoke turns and slides, in degrees and metres.
@@ -41,11 +41,12 @@ func _process(delta: float) -> void:
 	var follow: float = 1.0 - exp(-needle_speed * delta)
 	var slow: float = 1.0 - exp(-2.5 * delta)
 	var directions: Basis = _plane.global_basis
-	_set_needle(_airspeed, minf(_plane.speed() * 3.6, 262.0) * degrees_per_kmh, follow)
-	var height: float = maxf(_plane.global_position.y, 0.0)
+	_set_needle(_airspeed, minf(_plane.indicated_knots(), 161.0) * degrees_per_knot, follow)
+	var height: float = maxf(_plane.global_position.y, 0.0) / 0.3048
 	_set_needle(_altitude, height * 0.36, follow)
 	_set_needle(_altitude_slow, height * 0.036, follow)
-	_climb = lerpf(_climb, clampf(_plane.linear_velocity.y, -11.0, 11.0), slow)
+	# In hundreds of feet per minute.
+	_climb = lerpf(_climb, clampf(_plane.linear_velocity.y * 1.9685, -21.0, 21.0), slow)
 	_climb_needle.rotation.z = -deg_to_rad(-90.0 + _climb * degrees_per_climb)
 	_set_needle(_rpm, -135.0 + rpm() * degrees_per_rpm, follow)
 
@@ -72,9 +73,7 @@ func _process(delta: float) -> void:
 
 ## Turns of the engine per minute.
 func rpm() -> float:
-	if _plane.is_broken:
-		return 0.0
-	return lerpf(700.0, 2450.0, _plane.throttle) + 4.5 * _plane.speed()
+	return _plane.model.engine.rpm()
 
 
 func _set_needle(needle: Node3D, degrees: float, follow: float) -> void:

@@ -1,10 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/plane/plane.gd" id="1"]
-[ext_resource type="Script" path="res://game/plane/aero_surface.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/plane/model/small_plane.glb" id="3"]
 [ext_resource type="Script" path="res://game/plane/plane_model.gd" id="4"]
-[ext_resource type="Script" path="res://game/plane/landing_wheel.gd" id="5"]
 [ext_resource type="Script" path="res://game/plane/plane_sound.gd" id="6"]
 [ext_resource type="PackedScene" path="res://game/plane/model/cockpit.glb" id="7"]
 [ext_resource type="Script" path="res://game/plane/cockpit.gd" id="8"]
@@ -23,11 +21,7 @@ size = Vector3(0.4, 0.4, 2.8)
 size = Vector3(10.4, 0.16, 1.45)
 
 [node name="Plane" type="RigidBody3D"]
-mass = 650.0
 physics_material_override = SubResource("slippery")
-center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0, 0)
-inertia = Vector3(1100, 1700, 900)
 can_sleep = false
 contact_monitor = true
 max_contacts_reported = 4
@@ -42,41 +36,6 @@ script = ExtResource("4")
 visible = false
 script = ExtResource("8")
 
-[node name="LeftWing" type="Node3D" parent="."]
-transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 1, -2.6, 0.7, 0.12)
-script = ExtResource("2")
-built_in_angle = 3.5
-control_angle = 7.0
-flap_lift = 0.5
-flap_drag = 0.05
-
-[node name="RightWing" type="Node3D" parent="."]
-transform = Transform3D(0.99756, -0.06976, 0, 0.06976, 0.99756, 0, 0, 0, 1, 2.6, 0.7, 0.12)
-script = ExtResource("2")
-built_in_angle = 3.5
-control_angle = 7.0
-flap_lift = 0.5
-flap_drag = 0.05
-
-[node name="Tail" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 4.4)
-script = ExtResource("2")
-area = 3.0
-aspect_ratio = 4.0
-lift_slope = 3.8
-built_in_angle = -2.3
-stall_angle = 20.0
-control_angle = 12.0
-
-[node name="Fin" type="Node3D" parent="."]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.9, 4.4)
-script = ExtResource("2")
-area = 1.6
-aspect_ratio = 2.5
-lift_slope = 3.0
-stall_angle = 22.0
-control_angle = 14.0
-
 [node name="BodyShape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.2)
 shape = SubResource("body_shape")
@@ -88,21 +47,6 @@ shape = SubResource("boom_shape")
 [node name="WingShape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.45)
 shape = SubResource("wing_shape")
-
-[node name="NoseWheel" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, -1.7)
-script = ExtResource("5")
-spring = 15000.0
-damping = 1500.0
-has_brake = false
-
-[node name="LeftWheel" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -1.03, 0.4)
-script = ExtResource("5")
-
-[node name="RightWheel" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -1.03, 0.4)
-script = ExtResource("5")
 
 [node name="Sound" type="Node" parent="."]
 script = ExtResource("6")

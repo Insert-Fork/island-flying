@@ -24,6 +24,7 @@ outline_color = Color(0.1, 0.15, 0.25, 0.7)
 [sub_resource type="Resource" id="job0"]
 script = ExtResource("9")
 what = "Medicine"
+weight = 25.0
 why = "The clinic on Summit is out of medicine.
 It's the cone ahead of you, a little to the right."
 from = "Crescent"
@@ -33,6 +34,7 @@ minutes = 8.0
 [sub_resource type="Resource" id="job1"]
 script = ExtResource("9")
 what = "Mail"
+weight = 60.0
 why = "Two weeks of letters for Crescent."
 from = "Summit"
 to = "Crescent"
@@ -41,6 +43,7 @@ minutes = 7.0
 [sub_resource type="Resource" id="job2"]
 script = ExtResource("9")
 what = "Eggs"
+weight = 35.0
 why = "Eggs for the bakery on Summit.
 They break in a rough landing."
 from = "Crescent"
@@ -51,6 +54,7 @@ fragile = true
 [sub_resource type="Resource" id="job3"]
 script = ExtResource("9")
 what = "A boat engine"
+weight = 95.0
 why = "A fishing boat can't go out without it.
 They need it soon."
 from = "Summit"
@@ -133,10 +137,10 @@ text = "W / S: throttle
 Down / Up: nose up / down
 Left / Right: roll
 A / D: rudder and nose wheel
-F: flaps    Space: brakes    E: load and unload
+F: flaps    Space: brakes    , and .: trim    I: engine    P: pilot help    E: load and unload
 C: change the view    Mouse: look around    T: time of day
 R: start again    H: hide this
 
-To take off, hold W. At about 110 km/h, hold Down to lift off, then tap it to keep climbing.
-To land, come in at about 110 km/h with flaps and touch down gently."
+To take off, hold W. At about 55 knots, hold Down until the nose lifts. Climb at about 75 knots.
+To land, come in at about 65 knots with flaps and touch down gently."
 label_settings = SubResource("small")

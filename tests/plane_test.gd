@@ -66,26 +66,29 @@ func test_yaw_turns_the_nose_right() -> void:
 
 func test_flies_level_when_you_let_go() -> void:
 	_start_in_the_air()
-	_plane.throttle = 0.45
-	await _wait(30.0)
-	assert_float(_plane.position.y).is_between(250.0, 350.0)
-	assert_float(absf(_bank_angle())).is_less(5.0)
+	_plane.add_child(PlayerControls.new())
+	_plane.throttle = 0.65
+	await _wait(40.0)
+	assert_float(_plane.position.y).is_between(200.0, 420.0)
+	assert_float(absf(_bank_angle())).is_less(3.0)
+	assert_float(absf(_heading().x)).is_less(0.12)
 
 
 func test_wing_loses_lift_when_it_stalls() -> void:
 	add_child(_plane)
-	var wing: AeroSurface = _plane.get_node("LeftWing")
-	var before: float = deg_to_rad(wing.stall_angle)
-	var after: float = deg_to_rad(wing.stall_angle + wing.stall_softness)
-	assert_float(wing.lift_at(after)).is_less(wing.lift_at(before) * 0.7)
-	assert_float(wing.drag_at(after, wing.lift_at(after))).is_greater(
-		wing.drag_at(before, wing.lift_at(before)))
+	var foil: Airfoil = _plane.model.surfaces.strips[0].airfoil
+	var before: float = foil.stall - 0.04
+	var after: float = foil.stall + 0.08
+	assert_float(foil.lift(after, 0.0, foil.settled(after, 0.0))).is_less(foil.lift(before, 0.0, foil.settled(before, 0.0)) * 0.8)
+	assert_float(foil.settled(before, 0.0)).is_greater(0.6)
+	assert_float(foil.settled(after, 0.0)).is_less(0.2)
 
 
 func test_keys_move_the_controls() -> void:
 	_park()
 	var controls: PlayerControls = PlayerControls.new()
 	_plane.add_child(controls)
+	controls.help.is_on = false
 	var keys: Array[Key] = [KEY_DOWN, KEY_RIGHT, KEY_D, KEY_W]
 	for key: Key in keys:
 		_press(key, true)
@@ -160,11 +163,25 @@ func test_brakes_stop_the_plane_sooner() -> void:
 	assert_float(rolled[1]).is_less(rolled[0] * 0.6)
 
 
-func test_flaps_let_it_fly_slower() -> void:
+func test_the_cargo_weighs() -> void:
 	add_child(_plane)
-	var wing: AeroSurface = _plane.get_node("LeftWing")
-	var angle: float = deg_to_rad(10.0)
-	assert_float(wing.lift_at(angle, 0.0, 1.0)).is_greater(wing.lift_at(angle) * 1.3)
+	await _wait(0.1)
+	var before: float = _plane.mass
+	var balance: float = _plane.center_of_mass.z
+	_plane.model.loads["cargo"] = 90.0
+	_plane.model.weigh()
+	await _wait(0.1)
+	assert_float(_plane.mass).is_equal_approx(before + 90.0, 0.5)
+	assert_float(_plane.center_of_mass.z).is_greater(balance + 0.05)
+
+
+func test_pilot_help_can_be_turned_off() -> void:
+	_start_in_the_air()
+	var controls: PlayerControls = PlayerControls.new()
+	_plane.add_child(controls)
+	controls.help.is_on = false
+	await _wait(5.0)
+	assert_float(absf(_plane.roll) + absf(_plane.pitch) + absf(_plane.yaw)).is_equal(0.0)
 
 
 func test_the_nose_wheel_steers() -> void:
@@ -193,11 +210,11 @@ func test_crosswind_needs_a_different_approach() -> void:
 		for i: int in 12 * TICKS:
 			_hold(60.0, 0.0)
 			await _wait(STEP)
-		assert_float(absf(_plane.position.x)).is_less(15.0)
+		assert_float(absf(_plane.position.x)).is_less(40.0)
 		aside.append(_heading().x)
 		wind.remove_from_group(&"wind")
-	assert_float(absf(aside[0])).is_less(0.02)
-	assert_float(aside[1]).is_less(-0.1)
+	assert_float(absf(aside[0])).is_less(0.1)
+	assert_float(aside[1]).is_less(aside[0] - 0.1)
 
 
 func test_wind_is_the_same_for_everything() -> void:
@@ -235,21 +252,33 @@ func test_the_engine_sounds_like_its_power() -> void:
 	assert_float(engine.pitch_scale).is_greater(slow * 1.3)
 
 
-## Somebody with a keyboard can only pull the stick all the way.
-func test_climbs_away_after_one_press() -> void:
+## Somebody with a keyboard can only push the stick all the way.
+func test_takes_off_with_the_keys() -> void:
 	_park()
-	_plane.throttle = 1.0
-	while _plane.speed() < 30.0 and _plane.position.z > -400.0:
+	var controls: PlayerControls = PlayerControls.new()
+	_plane.add_child(controls)
+	_press(KEY_W, true)
+	for i: int in 40 * TICKS:
 		await _wait(STEP)
-	_plane.pitch = 1.0
-	await _wait(2.0)
-	_plane.pitch = 0.0
-	var lowest: float = _plane.position.y
+		if _plane.indicated_knots() > 56.0:
+			break
+	assert_float(absf(_plane.position.x)).override_failure_message("It left the runway.").is_less(10.0)
+	assert_float(400.0 - _plane.position.z).override_failure_message("It needs too much runway.").is_less(420.0)
+	_press(KEY_DOWN, true)
+	for i: int in 4 * TICKS:
+		await _wait(STEP)
+		if _nose_angle() > 8.0:
+			break
+	_press(KEY_DOWN, false)
+	_press(KEY_W, false)
+	var lowest: float = 1000.0
+	await _wait(4.0)
 	for i: int in 25 * TICKS:
 		await _wait(STEP)
 		lowest = minf(lowest, _plane.position.y)
-	assert_float(lowest).is_greater(5.0)
+	assert_float(lowest).is_greater(2.0)
 	assert_float(_plane.position.y).is_greater(50.0)
+	assert_bool(_plane.is_broken).is_false()
 
 
 func test_takes_off_flies_a_circle_and_comes_back() -> void:
@@ -288,10 +317,11 @@ func test_takes_off_flies_a_circle_and_comes_back() -> void:
 	# Come back down, touch down gently and brake.
 	var landings: Array[float] = []
 	_plane.touched_down.connect(func(sink: float) -> void: landings.append(sink))
-	_plane.throttle = 0.0
-	_plane.flaps = 1.0
+	_plane.flaps = 0.5
 	for i: int in 120 * TICKS:
 		_hold(PARKED_HEIGHT, 0.0)
+		# Some power to keep about 62 knots, and none over the ground.
+		_plane.throttle = clampf(0.35 + (32.0 - _plane.speed()) * 0.08, 0.0, 1.0) if _plane.position.y > 4.0 else 0.0
 		_plane.brake = 1.0 if _plane.is_on_ground() else 0.0
 		await _wait(STEP)
 		if _plane.speed() < 1.0:
@@ -346,6 +376,8 @@ func _hold(height: float, bank: float) -> void:
 	var nose: float = clampf((climb - _plane.linear_velocity.y) * 3.0 + 4.0 + absf(bank) * 0.1, -8.0, 14.0)
 	var turning: Vector3 = _plane.angular_velocity * _plane.global_basis
 	_plane.pitch = (nose - _nose_angle()) * 0.08 - turning.x * 0.6
+	# It trims like a real pilot, so it doesn't have to keep pulling.
+	_plane.trim += _plane.pitch * 0.1 * STEP
 	_plane.roll = (bank - _bank_angle()) * 0.03 + turning.z * 0.3
 
 

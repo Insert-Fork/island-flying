@@ -1,8 +1,8 @@
 class_name SmallPlane
 extends RigidBody3D
-## A small plane that flies on the forces of its wings, tail and propeller, and lands on its wheels.
+## A plane in the world. FlightModel does the physics of the air, and this moves it, rolls it and breaks it.
 ##
-## Whoever flies it sets `pitch`, `roll`, `yaw`, `throttle`, `brake` and `flaps`:
+## Whoever flies it sets `pitch`, `roll`, `yaw`, `trim`, `throttle`, `brake` and `flaps`:
 ## the player, a test or an autopilot.
 
 ## The wheels touched the ground after a flight, going down this fast in metres per second.
@@ -10,19 +10,10 @@ signal touched_down(sink: float)
 ## The plane broke and won't fly again until it's put back.
 signal broke(reason: String)
 
-## Push of the propeller when standing still at full throttle, in newtons.
-@export var max_thrust: float = 3200.0
-## Speed where the propeller can't push any more, in metres per second.
-@export var max_thrust_speed: float = 80.0
-## Extra air the propeller blows over the tail at full throttle, in metres per second.
-## It lets you steer before you're fast enough to fly.
-@export var propeller_wash: float = 8.0
-## Air resistance of the body and the wheels, as a flat area in square metres.
-@export var body_drag_area: float = 0.3
-## The controls work fully up to this speed and get gentler above it, in metres per second.
-@export var full_control_speed: float = 34.0
+## The file that describes the plane: its shape, its weight, its engine and its wheels.
+@export_file("*.json") var aircraft: String = "res://game/aircraft/trainer/aircraft.json"
 ## How long the flaps take to go all the way down, in seconds.
-@export var flap_time: float = 3.0
+@export var flap_time: float = 5.0
 
 @export_group("Ground")
 ## How far the nose wheel turns when you roll slowly, in degrees.
@@ -43,6 +34,9 @@ var roll: float = 0.0:
 ## Pedals, from -1 (nose left) to 1 (nose right).
 var yaw: float = 0.0:
 	set(value): yaw = clampf(value, -1.0, 1.0)
+## Where the stick rests when you let go, from -1 to 1. Positive holds the nose higher.
+var trim: float = 0.0:
+	set(value): trim = clampf(value, -1.0, 1.0)
 ## Engine power, from 0 to 1.
 var throttle: float = 0.0:
 	set(value): throttle = clampf(value, 0.0, 1.0)
@@ -53,6 +47,8 @@ var brake: float = 0.0:
 var flaps: float = 0.0:
 	set(value): flaps = clampf(value, 0.0, 1.0)
 
+## The physics. Change its `loads` and call `weigh()` to load the plane.
+var model: FlightModel
 ## Where the flaps are now. They take a while to move.
 var flaps_now: float = 0.0
 var is_broken: bool = false
@@ -67,16 +63,30 @@ var _wind: Wind
 var _blown: Vector3 = Vector3.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 
-@onready var _left_wing: AeroSurface = $LeftWing
-@onready var _right_wing: AeroSurface = $RightWing
-@onready var _tail: AeroSurface = $Tail
-@onready var _fin: AeroSurface = $Fin
-@onready var _nose_wheel: LandingWheel = $NoseWheel
-@onready var _left_wheel: LandingWheel = $LeftWheel
-@onready var _right_wheel: LandingWheel = $RightWheel
+var _wheels: Array[LandingWheel] = []
+
+
+func _enter_tree() -> void:
+	if model != null:
+		return
+	model = FlightModel.new(AircraftData.read(aircraft))
+	# The model of the plane looks for the wheels, so they have to be here before it starts.
+	for data: Dictionary in model.data["gear"]:
+		var wheel: LandingWheel = LandingWheel.new()
+		wheel.name = String(data["name"]).to_pascal_case() + "Wheel"
+		wheel.position = Vector3(data["place"][0], data["place"][1], data["place"][2])
+		wheel.radius = data["radius"]
+		wheel.spring = data["spring"]
+		wheel.damping = data["damping"]
+		wheel.has_brake = data["brake"]
+		wheel.steers = data["steers"]
+		add_child(wheel)
+		_wheels.append(wheel)
 
 
 func _ready() -> void:
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	_take_weight()
 	body_entered.connect(_on_body_entered)
 
 
@@ -84,22 +94,24 @@ func _physics_process(delta: float) -> void:
 	if _wind == null:
 		_wind = get_tree().get_first_node_in_group(&"wind") as Wind
 	_blown = _wind.at(global_position) if _wind != null else Vector3.ZERO
-	var forward: Vector3 = -global_basis.z
-	var forward_speed: float = maxf(air_velocity().dot(forward), 0.0)
-	var power: float = 0.0 if is_broken else throttle
-	var power_left: float = clampf(1.0 - forward_speed / max_thrust_speed, 0.0, 1.0)
-	var wash: Vector3 = forward * propeller_wash * power * power_left
-	var softness: float = minf(1.0, pow(full_control_speed / maxf(forward_speed, 1.0), 2.0))
 	flaps_now = move_toward(flaps_now, flaps, delta / flap_time)
 
-	apply_central_force(forward * max_thrust * power * power_left)
-	apply_central_force(-air_velocity() * air_velocity().length()
-		* 0.5 * AeroSurface.AIR_DENSITY * body_drag_area)
-	_push(_left_wing, roll * softness, Vector3.ZERO)
-	_push(_right_wing, -roll * softness, Vector3.ZERO)
-	_push(_tail, -pitch * softness, wash)
-	_push(_fin, -yaw * softness, wash)
-	_roll_on_wheels(delta, forward_speed)
+	model.pitch = pitch
+	model.roll = roll
+	model.yaw = yaw
+	model.trim = trim
+	model.flaps = flaps_now
+	model.throttle = throttle
+	if is_broken:
+		model.engine.ignition = false
+	var directions: Basis = global_basis
+	model.step(air_velocity() * directions, angular_velocity * directions, global_position.y, _above_ground(), delta)
+	_take_weight()
+	apply_central_force(directions * model.force)
+	# Jolt leaves out the turning force of a spinning body that isn't round, so it's added here.
+	var turning: Vector3 = angular_velocity * directions
+	apply_torque(directions * (model.torque - turning.cross(inertia * turning)))
+	_roll_on_wheels(delta, maxf(air_velocity().dot(-directions.z), 0.0))
 	_float(delta)
 
 	var gained: Vector3 = (linear_velocity - _last_velocity) / delta
@@ -118,17 +130,24 @@ func speed() -> float:
 	return air_velocity().length()
 
 
+## What the airspeed dial shows, in knots. High up it's less than the real speed.
+func indicated_knots() -> float:
+	return model.air.indicated(speed(), global_position.y) / 0.514444
+
+
 ## True when a main wheel touches something.
 func is_on_ground() -> bool:
-	return _left_wheel.on_ground or _right_wheel.on_ground
+	for wheel: LandingWheel in _wheels:
+		if wheel.on_ground and not wheel.steers:
+			return true
+	return false
 
 
 ## How close the wings are to losing their lift. From 1 on, they're losing it.
 func stall_closeness() -> float:
 	if speed() < 8.0:
 		return 0.0
-	return maxf(absf(_left_wing.angle_to_air) / deg_to_rad(_left_wing.stall_angle),
-		absf(_right_wing.angle_to_air) / deg_to_rad(_right_wing.stall_angle))
+	return model.surfaces.closeness("wing")
 
 
 ## Puts the plane somewhere, whole and standing still.
@@ -148,35 +167,47 @@ func put_at(place: Transform3D) -> void:
 	brake = 0.0
 	flaps = 0.0
 	flaps_now = 0.0
+	trim = 0.0
+	model.reset()
 	is_broken = false
 	is_in_the_sea = false
 
 
-func _push(surface: AeroSurface, control: float, wash: Vector3) -> void:
-	var arm: Vector3 = surface.global_position - to_global(center_of_mass)
-	var velocity: Vector3 = air_velocity() + angular_velocity.cross(arm) + wash
-	var directions: Basis = surface.global_basis
-	var force: Vector3 = directions * surface.force_for(velocity * directions, control, flaps_now)
-	apply_force(force, surface.global_position - global_position)
+func _take_weight() -> void:
+	mass = model.mass
+	center_of_mass = model.centre
+	inertia = model.inertia
+
+
+## From the wing down to the ground or the sea, in metres.
+func _above_ground() -> float:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		global_position, global_position + Vector3.DOWN * 30.0)
+	ray.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	var ground: float = maxf((hit["position"] as Vector3).y, 0.0) if not hit.is_empty() else maxf(global_position.y - 30.0, 0.0)
+	return global_position.y - ground + 0.9
 
 
 func _roll_on_wheels(delta: float, forward_speed: float) -> void:
 	var tightness: float = clampf(1.0 - forward_speed / steering_speed, 0.08, 1.0)
-	_nose_wheel.rotation.y = -yaw * deg_to_rad(steering_angle) * tightness
 	# Parked with the engine idling, the brakes hold it.
 	var parked: bool = throttle < 0.05 and linear_velocity.length() < 1.0
 	var wanted_brake: float = 1.0 if parked or is_broken else brake
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var hardest: float = 0.0
-	for wheel: LandingWheel in [_nose_wheel, _left_wheel, _right_wheel]:
+	for wheel: LandingWheel in _wheels:
+		if wheel.steers:
+			wheel.rotation.y = -yaw * deg_to_rad(steering_angle) * tightness
 		var arm: Vector3 = wheel.global_position - global_position
-		var velocity: Vector3 = linear_velocity + angular_velocity.cross(arm)
+		var velocity: Vector3 = linear_velocity + angular_velocity.cross(wheel.global_position - to_global(center_of_mass))
 		var force: Vector3 = wheel.force_for(space, get_rid(), velocity, wanted_brake, delta)
 		if wheel.on_ground:
 			apply_force(force, arm - wheel.global_basis.y * wheel.radius)
 			hardest = maxf(hardest, wheel.sink_speed)
 
-	if is_on_ground() or _nose_wheel.on_ground:
+	var touching: bool = _wheels.any(func(wheel: LandingWheel) -> bool: return wheel.on_ground)
+	if touching:
 		if _time_in_the_air > 0.4:
 			touched_down.emit(hardest)
 		if hardest > hardest_landing:

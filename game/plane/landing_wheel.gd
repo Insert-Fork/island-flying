@@ -12,6 +12,8 @@ extends Node3D
 ## How well the tyre holds sideways and with the brake on. 1 is dry tarmac.
 @export var grip: float = 0.9
 @export var has_brake: bool = true
+## True for the wheel that turns with the pedals.
+@export var steers: bool = false
 ## How much the tyre slows the plane by just rolling.
 @export var rolling_drag: float = 0.025
 
@@ -41,7 +43,7 @@ func force_for(space: PhysicsDirectSpaceState3D, body: RID, velocity: Vector3, b
 	# The tyre stops sliding sideways, and rolls freely forward unless you brake.
 	var side: Vector3 = global_basis.x.slide(normal).normalized()
 	var ahead: Vector3 = normal.cross(side)
-	var holding: float = load_now / 9.8 / delta * 0.25
+	var holding: float = load_now / 9.8 / delta * 0.5
 	var limit: float = load_now * grip
 	var sideways: float = clampf(-velocity.dot(side) * holding, -limit, limit)
 	var stopping: float = load_now * rolling_drag + (limit * 0.6 * brake if has_brake else 0.0)

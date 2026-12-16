@@ -10,5 +10,7 @@ extends Resource
 @export var to: String = "Summit"
 ## Time to get there once it's loaded, in minutes.
 @export var minutes: float = 8.0
+## How heavy it is, in kilograms. The plane feels it.
+@export var weight: float = 40.0
 ## Breaks in a rough landing.
 @export var fragile: bool = false
