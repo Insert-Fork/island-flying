@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/plane/plane.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/plane/model/small_plane.glb" id="3"]
+[ext_resource type="Script" path="res://game/plane/plane_model.gd" id="4"]
+[ext_resource type="Script" path="res://game/plane/plane_sound.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/plane/model/cockpit.glb" id="7"]
+[ext_resource type="Script" path="res://game/plane/cockpit.gd" id="8"]
+[ext_resource type="Script" path="res://game/plane/flight_effects.gd" id="9"]
+
+[sub_resource type="PhysicsMaterial" id="slippery"]
+friction = 0.4
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1.1, 1.2, 4)
+
+[sub_resource type="BoxShape3D" id="boom_shape"]
+size = Vector3(0.4, 0.4, 2.8)
+
+[sub_resource type="BoxShape3D" id="wing_shape"]
+size = Vector3(10.4, 0.16, 1.45)
+
+[node name="Plane" type="RigidBody3D"]
+physics_material_override = SubResource("slippery")
+can_sleep = false
+contact_monitor = true
+max_contacts_reported = 4
+linear_damp_mode = 1
+angular_damp_mode = 1
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("3")]
+script = ExtResource("4")
+
+[node name="Cockpit" parent="." instance=ExtResource("7")]
+visible = false
+script = ExtResource("8")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.2)
+shape = SubResource("body_shape")
+
+[node name="BoomShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 3.2)
+shape = SubResource("boom_shape")
+
+[node name="WingShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.45)
+shape = SubResource("wing_shape")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Effects" type="Node3D" parent="."]
+script = ExtResource("9")
