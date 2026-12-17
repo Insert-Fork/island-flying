@@ -221,8 +221,29 @@ func test_wind_is_the_same_for_everything() -> void:
 	var wind: Wind = auto_free(Wind.new())
 	add_child(wind)
 	var place: Vector3 = Vector3(10.0, 100.0, 5.0)
-	assert_vector(wind.at(place)).is_equal(wind.at(place))
+	assert_vector(wind.steady_at(place)).is_equal(wind.steady_at(place))
 	assert_float(wind.steady_at(place).length()).is_greater(wind.steady_at(Vector3(10.0, 0.0, 5.0)).length())
+
+
+func test_gusts_can_drop_one_wing() -> void:
+	# The same flight in calm and in rough air, with nobody at the controls.
+	var banks: Array[float] = []
+	for how_bad: Turbulence.Severity in [Turbulence.Severity.NONE, Turbulence.Severity.SEVERE]:
+		before_test()
+		var wind: Wind = auto_free(Wind.new())
+		wind.severity = how_bad
+		add_child(wind)
+		_plane.position = Vector3(0.0, 1500.0, 0.0)
+		_plane.linear_velocity = wind.steady_at(_plane.position) + Vector3(0.0, 0.0, -48.0)
+		_plane.throttle = 0.6
+		add_child(_plane)
+		var most: float = 0.0
+		for i: int in 4 * TICKS:
+			await _wait(STEP)
+			most = maxf(most, absf(_bank_angle()))
+		banks.append(most)
+		wind.remove_from_group(&"wind")
+	assert_float(banks[1]).is_greater(banks[0] + 5.0)
 
 
 func test_you_hear_the_stall_before_it_comes() -> void:

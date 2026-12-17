@@ -12,10 +12,15 @@ signal broke(reason: String)
 ## Somebody put the plane somewhere else.
 signal placed
 
+## How far down it looks for the ground, in metres. Over 2000 feet the gusts don't depend on it.
+const SIGHT: float = 620.0
+
 ## The file that describes the plane: its shape, its weight, its engine and its wheels.
 @export_file("*.json") var aircraft: String = "res://game/aircraft/trainer/aircraft.json"
 ## How long the flaps take to go all the way down, in seconds.
 @export var flap_time: float = 5.0
+## Another number gives other gusts.
+@export var gust_number: int = 8
 
 @export_group("Ground")
 ## How far the nose wheel turns when you roll slowly, in degrees.
@@ -62,7 +67,10 @@ var side_load: float = 0.0
 
 var _time_in_the_air: float = 0.0
 var _wind: Wind
+var _gusts: Turbulence
+## The wind with its gusts, and how fast they turn the air around the plane.
 var _blown: Vector3 = Vector3.ZERO
+var _air_turning: Vector3 = Vector3.ZERO
 var _last_velocity: Vector3 = Vector3.ZERO
 
 var _wheels: Array[LandingWheel] = []
@@ -93,9 +101,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _wind == null:
-		_wind = get_tree().get_first_node_in_group(&"wind") as Wind
-	_blown = _wind.at(global_position) if _wind != null else Vector3.ZERO
+	var above_ground: float = _above_ground()
+	_feel_the_wind(above_ground, delta)
 	flaps_now = move_toward(flaps_now, flaps, delta / flap_time)
 
 	model.pitch = pitch
@@ -107,7 +114,8 @@ func _physics_process(delta: float) -> void:
 	if is_broken:
 		model.engine.ignition = false
 	var directions: Basis = global_basis
-	model.step(air_velocity() * directions, angular_velocity * directions, global_position.y, _above_ground(), delta)
+	model.step(air_velocity() * directions, angular_velocity * directions, global_position.y, above_ground, delta,
+		_air_turning * directions)
 	_take_weight()
 	apply_central_force(directions * model.force)
 	# Jolt leaves out the turning force of a spinning body that isn't round, so it's added here.
@@ -120,6 +128,26 @@ func _physics_process(delta: float) -> void:
 	load_factor = lerpf(load_factor, (gained / 9.8 + Vector3.UP).dot(global_basis.y), 0.1)
 	side_load = lerpf(side_load, (gained / 9.8 + Vector3.UP).dot(global_basis.x), 0.1)
 	_last_velocity = linear_velocity
+
+
+func _feel_the_wind(above_ground: float, delta: float) -> void:
+	_blown = _wind_at(global_position)
+	_air_turning = Vector3.ZERO
+	if _wind == null:
+		return
+	if _gusts == null:
+		_gusts = _wind.gusts_for(gust_number, 2.0 * model.surfaces.half_span)
+	var moving: Vector3 = linear_velocity - _blown
+	_gusts.step(moving.length(), above_ground, global_position.y,
+		_wind.ground_wind(global_position, global_position.y - above_ground), delta)
+	var ahead: Vector3 = Vector3(moving.x, 0.0, moving.z)
+	if ahead.length() < 1.0:
+		ahead = Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
+	if ahead.length() < 0.01:
+		return
+	var level: Basis = Basis.looking_at(ahead, Vector3.UP)
+	_blown += level * _gusts.gust
+	_air_turning = level * _gusts.turning
 
 
 ## How the plane moves through the air, in metres per second.
@@ -216,10 +244,10 @@ func _take_weight() -> void:
 ## From the wing down to the ground or the sea, in metres.
 func _above_ground() -> float:
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		global_position, global_position + Vector3.DOWN * 30.0)
+		global_position, global_position + Vector3.DOWN * SIGHT)
 	ray.exclude = [get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
-	var ground: float = maxf((hit["position"] as Vector3).y, 0.0) if not hit.is_empty() else maxf(global_position.y - 30.0, 0.0)
+	var ground: float = maxf((hit["position"] as Vector3).y, 0.0) if not hit.is_empty() else maxf(global_position.y - SIGHT, 0.0)
 	return global_position.y - ground + 0.9
 
 

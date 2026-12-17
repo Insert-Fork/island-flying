@@ -21,16 +21,16 @@ Done:
 - Piston engine and fixed-pitch propeller
 - Fuel, weight and balance
 - Torque, slipstream, blade effect and gyroscopic forces
+- Turbulence that follows the Dryden model, with gusts that push each wing differently
 - A report and tests that compare the plane with published numbers
 
 Still to do, the most useful first:
 
-1. **Turbulence that follows a real model** (Dryden), with gusts that push each wing differently.
-2. **Take-off and landing distances** checked against a handbook, on tarmac and on grass.
-3. **How it moves after you let go**: compare its oscillations with an independent simulator.
-4. **Spins** that start and stop like the ones in a handbook.
-5. **Damage**: flaps that break when you go too fast, and a propeller that hits the ground.
-6. **A second plane**, quite different from the first. It proves that a file is enough.
+1. **Take-off and landing distances** checked against a handbook, on tarmac and on grass.
+2. **How it moves after you let go**: compare its oscillations with an independent simulator.
+3. **Spins** that start and stop like the ones in a handbook.
+4. **Damage**: flaps that break when you go too fast, and a propeller that hits the ground.
+5. **A second plane**, quite different from the first. It proves that a file is enough.
 
 ## Why made-up islands first
 

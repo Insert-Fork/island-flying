@@ -81,7 +81,9 @@ func fuel_left() -> float:
 
 ## One step. `velocity` is how the plane moves through the air and `turning` how fast it turns.
 ## `height` is above the sea and `above_ground` is from the wing to the ground, in metres.
-func step(velocity: Vector3, turning: Vector3, height: float, above_ground: float, delta: float) -> void:
+## `air_turning` is how fast a gust turns the air around the plane.
+func step(velocity: Vector3, turning: Vector3, height: float, above_ground: float, delta: float,
+		air_turning: Vector3 = Vector3.ZERO) -> void:
 	var pressure: float = air.pressure(height)
 	var temperature: float = air.temperature(height)
 	var density: float = air.density(height)
@@ -100,13 +102,14 @@ func step(velocity: Vector3, turning: Vector3, height: float, above_ground: floa
 	# Near the ground the vortices can't push the air down, so there's less drag (McCormick).
 	var part: float = 16.0 * maxf(above_ground, 0.1) / (2.0 * surfaces.half_span)
 	var ground_part: float = part * part / (1.0 + part * part)
-	surfaces.update(velocity, turning, density, _inputs, propeller.blown, propeller.swirl, propeller.place, ground_part, delta)
+	var through_air: Vector3 = turning - air_turning
+	surfaces.update(velocity, through_air, density, _inputs, propeller.blown, propeller.swirl, propeller.place, ground_part, delta)
 	force = surfaces.force
 	torque = surfaces.torque
 
 	for body: Dictionary in data["bodies"]:
 		var place: Vector3 = _vector(body["place"])
-		var moving: Vector3 = velocity + turning.cross(place)
+		var moving: Vector3 = velocity + through_air.cross(place)
 		var push: Vector3 = -0.5 * density * moving.length() * moving * _vector(body["drag_area"])
 		force += push
 		torque += place.cross(push)
